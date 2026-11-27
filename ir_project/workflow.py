@@ -19,7 +19,13 @@ PROJECTS = {
     "latent-semantic": "Latent semantic retrieval",
     "trained-reranker": "Supervised pairwise reranking",
     "quantity-evidence": "Quantity and sentence evidence",
+    "coil": "Contextualized exact match (COIL)",
+    "deep-retrieval": "Deep Retrieval reimplementation",
 }
+# These need PyTorch and large model downloads, so "all" leaves them out unless requested.
+OPTIONAL_PROJECTS = {"coil", "deep-retrieval"}
+# Projects that learn from the training split.
+TRAINED_PROJECTS = {"trained-reranker", "deep-retrieval"}
 OFFICIAL_COUNTS = {COLLECTION: 7_718, TRAIN: 12_853, DEV: 1_400, TEST: 1_446}
 CONFIG_NAME = "dev_config.json"
 MANIFEST_NAME = "prediction_manifest.json"
@@ -81,23 +87,29 @@ def load_inputs(
     check_count(dataset, COLLECTION, papers)
     signatures = {COLLECTION: sha256(corpus)}
     train = []
-    if "trained-reranker" in projects:
+    if TRAINED_PROJECTS.intersection(projects):
         source = require_file(data_dir / TRAIN)
         train = read_queries(source, labeled=True)
         check_count(dataset, TRAIN, train)
         check_gold(train, {paper.uid for paper in papers}, TRAIN)
         signatures[TRAIN] = sha256(source)
+    if "coil" in projects:
+        from .coil import checkpoint_signature
+
+        signatures["coil_checkpoint"] = checkpoint_signature()
     return papers, train, signatures
 
 
 def run_method(
     project: str, papers: list[Paper], unlabeled: list[Query], train: list[Query],
     variants: list[str] | None, folder: Path, profile: str, device: str | None, batch_size: int,
+    deep_profile: str = "small",
 ) -> RunResult:
     module = import_module(f".{project.replace('-', '_')}", __package__)
     return module.run(
-        papers, unlabeled, train_queries=train if project == "trained-reranker" else [],
-        variants=variants, cache_dir=folder / "cache", device=device, batch_size=batch_size, profile=profile,
+        papers, unlabeled, train_queries=train if project in TRAINED_PROJECTS else [],
+        variants=variants, cache_dir=folder / "cache", device=device, batch_size=batch_size,
+        profile=deep_profile if project == "deep-retrieval" else profile,
     )
 
 
@@ -162,7 +174,8 @@ def render_results(config: dict, dev: dict, test: dict | None = None) -> str:
     project, method = config["selected_project"], config["selected_method"]
     mode = "Synthetic smoke fixture" if config["dataset"] == "synthetic" else "CheckThat! 2025 Task 4b"
     rows = [
-        f"Dataset: {mode}. Quantity profile: `{config['profile']}`.",
+        f"Dataset: {mode}. Quantity profile: `{config['profile']}`."
+        + (f" Deep Retrieval profile: `{config['deep_profile']}`." if "deep_profile" in config else ""),
         "",
         f"Selected on dev: **{PROJECTS[project]}** (`{method}`).",
         "",
@@ -192,7 +205,7 @@ def render_results(config: dict, dev: dict, test: dict | None = None) -> str:
 
 def develop(
     data_dir: Path, output: Path, projects: list[str], profile: str, device: str | None, batch_size: int,
-    *, dataset: str = "checkthat",
+    *, dataset: str = "checkthat", deep_profile: str = "small",
 ) -> dict:
     if (output / CONFIG_NAME).exists():
         raise ValueError(f"Development is already frozen in {output}. Run predict there or choose a new output directory.")
@@ -210,7 +223,9 @@ def develop(
         print(f"Dev: {PROJECTS[project]}", flush=True)
         directory = output / project
         directory.mkdir(exist_ok=True)
-        result = run_method(project, papers, unlabeled, train, None, directory, profile, device, batch_size)
+        result = run_method(
+            project, papers, unlabeled, train, None, directory, profile, device, batch_size, deep_profile,
+        )
         validate_rankings(result.rankings, len(queries), paper_ids, None)
         report = dev_report(result, queries)
         settings = freeze(result, report)
@@ -232,6 +247,8 @@ def develop(
         "selected_project": selected, "selected_method": project_settings[selected]["selected"],
         "inputs_sha256": {**signatures, DEV: sha256(source)},
     }
+    if "deep-retrieval" in projects:
+        config["deep_profile"] = deep_profile
     dev = {"paper_count": len(papers), "train_queries": len(train), "dev_queries": len(queries), "projects": reports}
     write_predictions(output / "dev_predictions.tsv", queries, winning_rows[selected])
     write_json(output / "dev_metrics.json", dev)
@@ -255,14 +272,17 @@ def predict(data_dir: Path, output: Path, device: str | None, batch_size: int) -
     check_count(config["dataset"], TEST, queries)
     papers, train, signatures = load_inputs(data_dir, list(projects), config["dataset"])
     if any(config["inputs_sha256"].get(name) != signature for name, signature in signatures.items()):
-        raise ValueError("The collection or training split changed since development. Use the frozen run's input files.")
+        raise ValueError("The collection, training split, or COIL checkpoint changed since development. Use the frozen run's inputs.")
     paper_ids = {paper.uid for paper in papers}
     selected = config["selected_project"]
     for project, settings in projects.items():
         print(f"Predict: {PROJECTS[project]}", flush=True)
         directory = output / project
         methods = settings["methods"]
-        result = run_method(project, papers, queries, train, methods, directory, config["profile"], device, batch_size)
+        result = run_method(
+            project, papers, queries, train, methods, directory, config["profile"], device, batch_size,
+            config.get("deep_profile", "small"),
+        )
         validate_rankings(result.rankings, len(queries), paper_ids, methods)
         for method in methods:
             write_predictions(directory / f"test_{method}.tsv", queries, result.rankings[method])

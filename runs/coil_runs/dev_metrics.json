@@ -1,0 +1,50 @@
+{
+  "paper_count": 7718,
+  "train_queries": 0,
+  "dev_queries": 1400,
+  "projects": {
+    "coil": {
+      "candidate_recall": {
+        "coil_full_top100": 0.8714285714285714
+      },
+      "methods": {
+        "bm25": {
+          "all": {
+            "queries": 1400,
+            "mrr_at_1": 0.5871428571428572,
+            "mrr_at_5": 0.6350357142857146
+          }
+        },
+        "coil_tok_only": {
+          "all": {
+            "queries": 1400,
+            "mrr_at_1": 0.5714285714285714,
+            "mrr_at_5": 0.6131428571428574
+          }
+        },
+        "coil_cls_only": {
+          "all": {
+            "queries": 1400,
+            "mrr_at_1": 0.2621428571428571,
+            "mrr_at_5": 0.3150119047619044
+          }
+        },
+        "coil_full": {
+          "all": {
+            "queries": 1400,
+            "mrr_at_1": 0.595,
+            "mrr_at_5": 0.6387380952380958
+          }
+        },
+        "bm25_coil_rrf_60": {
+          "all": {
+            "queries": 1400,
+            "mrr_at_1": 0.6042857142857143,
+            "mrr_at_5": 0.6518690476190478
+          }
+        }
+      },
+      "seconds": 80.017
+    }
+  }
+}

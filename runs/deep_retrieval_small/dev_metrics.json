@@ -1,0 +1,45 @@
+{
+  "paper_count": 7718,
+  "train_queries": 12853,
+  "dev_queries": 1400,
+  "projects": {
+    "deep-retrieval": {
+      "candidate_recall": {
+        "bm25_bpe_top30": 0.8042857142857143,
+        "dense_top100": 0.9321428571428572,
+        "rerank_pool": 0.94
+      },
+      "methods": {
+        "bm25": {
+          "all": {
+            "queries": 1400,
+            "mrr_at_1": 0.5871428571428572,
+            "mrr_at_5": 0.6350357142857146
+          }
+        },
+        "bm25_bpe": {
+          "all": {
+            "queries": 1400,
+            "mrr_at_1": 0.5728571428571428,
+            "mrr_at_5": 0.624166666666667
+          }
+        },
+        "dense": {
+          "all": {
+            "queries": 1400,
+            "mrr_at_1": 0.61,
+            "mrr_at_5": 0.6677023809523813
+          }
+        },
+        "rerank": {
+          "all": {
+            "queries": 1400,
+            "mrr_at_1": 0.6485714285714286,
+            "mrr_at_5": 0.698083333333334
+          }
+        }
+      },
+      "seconds": 3782.981
+    }
+  }
+}

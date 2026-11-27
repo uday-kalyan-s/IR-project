@@ -3,7 +3,27 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 /data/
+/external/COIL/repo/
+/external/COIL/checkpoints/
+/coil_runs*/
 /smoke_runs/
 **/cache/
 *.download
 *.tmp
+
+# Output folders the README tells people to create
+/reproduce*/
+
+# Model weights, in case a checkpoint lands outside external/COIL/checkpoints/
+*.safetensors
+*.bin
+*.pt
+
+# Reference papers; link to them instead of redistributing
+/external/**/*.pdf
+
+# Local environment and editor files
+.env
+.vscode/
+.DS_Store
+*:Zone.Identifier

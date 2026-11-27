@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "dataset": "checkthat",
+  "profile": "cpu",
+  "projects": {
+    "coil": {
+      "methods": [
+        "bm25",
+        "coil_tok_only",
+        "coil_cls_only",
+        "coil_full",
+        "bm25_coil_rrf_60"
+      ],
+      "selected": "bm25_coil_rrf_60"
+    }
+  },
+  "selected_project": "coil",
+  "selected_method": "bm25_coil_rrf_60",
+  "inputs_sha256": {
+    "subtask4b_collection_data.pkl": "904e313bffbb6c3758e86d4d0c5039cb73fd6e6b6ca4800c000f908868c66c12",
+    "coil_checkpoint": "c58dd7537a520e2b9fb0178c883df358f9806b0fd475c0fef7adeaa0db382fda",
+    "subtask4b_query_tweets_dev.tsv": "dc0551f796be8dc8b7766eaaaa1fb311ad7c61f1aa55fdd42e5d9af59a226381"
+  }
+}

@@ -93,6 +93,52 @@ For a quick offline workflow check, run `python -m ir_project smoke`. On Kaggle,
 
 `runs/test_predictions.tsv` is the selected system's submission file. Its header is `post_id` followed by `preds`, and each `preds` value is a Python list of five distinct `cord_uid` strings. The project subdirectories contain predictions for each frozen ablation. Keep the README and the selected prediction file in the repository you submit.
 
+## COIL
+
+The optional `coil` project ranks papers with contextualized exact lexical match ([Gao et al., 2021](https://arxiv.org/abs/2104.07186)). It uses the model class from the [authors' repository](https://github.com/luyug/COIL) and their MS MARCO passage checkpoint. The checkpoint is not fine-tuned on the tweet training split. Tweets are truncated to 128 tokens and title plus abstract to 512 tokens.
+
+| Variant | Score |
+|---|---|
+| `bm25` | The shared BM25 baseline |
+| `coil_tok_only` | Contextualized exact token match from the full checkpoint. This differs from the paper's separately trained COIL-tok. |
+| `coil_cls_only` | CLS vector similarity |
+| `coil_full` | Token match plus CLS similarity |
+| `bm25_coil_rrf_60` | Reciprocal rank fusion of the top 100 from BM25 and `coil_full` |
+
+Set it up once from the project folder, with `requirements-neural.txt` and a PyTorch build installed:
+
+```bash
+git clone https://github.com/luyug/COIL.git external/COIL/repo
+git -C external/COIL/repo checkout 6d15679f9ddb8f29c814d19e674333511c45feb3
+python fetch_coil.py
+```
+
+Then run COIL alone, or add `--with-coil` to compare it with the four other projects. Use a new output directory.
+
+```bash
+python -m ir_project full --project coil --skip-download --output-dir coil_runs
+python -m ir_project full --with-coil --skip-download --output-dir coil_runs_all
+```
+
+Omit `--skip-download` if `data` does not yet hold the official files. Use `--batch-size` to fit GPU memory. `python fetch_coil.py --checkpoint base` fetches the model trained without mined hard negatives; select it by setting `COIL_CHECKPOINT=external/COIL/checkpoints/base`.
+
+## Deep Retrieval reimplementation
+
+The optional `deep-retrieval` project reimplements the third-placed CheckThat! 2025 Task 4b system ([Sager et al.](https://arxiv.org/abs/2505.23250)) from its paper, because the authors did not release code. It unions the top 30 from BM25 over BPE subwords with the top 100 from INF-Retriever dense search, then rescores them with a cross-encoder. `external/DeepRetrieval/NOTES.md` lists each difference from the paper.
+
+| Profile | Dense retriever | Reranker | Hardware |
+|---|---|---|---|
+| `small` (default) | INF-Retriever-v1-1.5B, not fine-tuned, 1,024 tokens | bge-reranker-v2-m3 | GPU with about 6 GB |
+| `paper` | INF-Retriever-v1 (7B), LoRA fine-tuned on the training tweets, 8,192 tokens | bge-reranker-v2-gemma | Large GPU; the authors used two A100s |
+
+Variants: `bm25` (shared baseline), `bm25_bpe`, `dense`, and `rerank`. The retriever loads its own model code from Hugging Face at a pinned revision.
+
+```bash
+python -m pip install -r requirements-deep.txt
+python -m ir_project full --project deep-retrieval --skip-download --batch-size 8 --output-dir runs/deep_retrieval_small
+python -m ir_project full --project deep-retrieval --deep-profile paper --skip-download --batch-size 8 --output-dir runs/deep_retrieval_paper
+```
+
 ## Team
 
 | Name | Roll number | Contribution |
