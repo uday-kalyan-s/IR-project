@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "dataset": "checkthat",
+  "profile": "cpu",
+  "projects": {
+    "field-feedback": {
+      "methods": [
+        "bm25",
+        "bm25f_title_3",
+        "bm25f_prf_title_3_alpha_0.15"
+      ],
+      "selected": "bm25f_title_3"
+    },
+    "latent-semantic": {
+      "methods": [
+        "bm25",
+        "tfidf",
+        "lsi_128",
+        "bm25_lsi_128_rrf_20"
+      ],
+      "selected": "bm25"
+    },
+    "trained-reranker": {
+      "methods": [
+        "bm25",
+        "pairwise_l2_0p1",
+        "pairwise_deep_l2_0p1",
+        "pairwise_blend_l2_0p1_bm25_0p5"
+      ],
+      "selected": "pairwise_blend_l2_0p1_bm25_0p5"
+    },
+    "quantity-evidence": {
+      "methods": [
+        "bm25",
+        "sentence",
+        "sentence_quantity_0.2"
+      ],
+      "selected": "bm25"
+    }
+  },
+  "selected_project": "trained-reranker",
+  "selected_method": "pairwise_blend_l2_0p1_bm25_0p5",
+  "inputs_sha256": {
+    "subtask4b_collection_data.pkl": "904e313bffbb6c3758e86d4d0c5039cb73fd6e6b6ca4800c000f908868c66c12",
+    "subtask4b_query_tweets_train.tsv": "99c01f6ea75707f21ea1e445369366920cd23adc2fb411c8e7778b46f28388ec",
+    "subtask4b_query_tweets_dev.tsv": "dc0551f796be8dc8b7766eaaaa1fb311ad7c61f1aa55fdd42e5d9af59a226381"
+  }
+}

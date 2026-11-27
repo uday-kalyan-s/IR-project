@@ -1,0 +1,101 @@
+# Scientific Claim Source Retrieval
+
+## Introduction
+
+Given a tweet that implicitly refers to a scientific paper, this project ranks five likely sources from the 7,718 papers in the CheckThat! 2025 Task 4b CORD-19 collection. Four retrieval approaches share the same data, BM25 baseline, prediction format, and MRR scorer.
+
+## Method
+
+| Project | Research question | Methods and development settings |
+|---|---|---|
+| `field-feedback` | Do title weighting and feedback help recover papers whose vocabulary differs from the tweet? | Compare BM25, BM25F, and BM25F with pseudo relevance feedback. BM25F uses `k1=1.2`, `b_title=0.30`, `b_abstract=0.75`, and title weight 1, 2, or 3. Feedback uses up to five initial results, retains 12 terms, and interpolates their weights with the query at 0.15, 0.30, or 0.45. |
+| `latent-semantic` | Does a compact semantic space complement exact word matching? | Compare BM25, word TF-IDF cosine, LSI cosine, and BM25 plus LSI. Fit log-TF and smoothed IDF on the papers. Fit a seeded randomized truncated SVD and try 32, 64, and 128 dimensions. Reciprocal rank fusion combines each retriever's top 100 with `k=20` or `k=60`. |
+| `trained-reranker` | Can labeled training pairs improve the ranking of BM25 candidates? | Fit a linear pairwise logistic ranker on the training split's gold IDs and up to eight hard negatives per tweet. Use full, title, and abstract BM25 scores, title and abstract term and phrase coverage, and title character trigram coverage. Compare BM25, reranking at depths 30 and 100, and a top-30 blend with BM25. Tune L2 at 0.01 and 0.10 and the blend's BM25 weight at 0.25 and 0.50. |
+| `quantity-evidence` | Does contextual matching of study quantities improve sentence evidence ranking? | Retrieve 30 BM25 candidates and select one abstract sentence per paper by IDF-weighted overlap. Compare BM25, lexical sentence evidence, and a quantity bonus at weights 0.03, 0.06, 0.10, 0.20, and 0.35. The bonus matches durations, percentages, and explicit study sample sizes with nearby outcome and direction cues. |
+
+The BM25 baseline in each project scores the joined title and abstract using `k1=1.2` and `b=0.75`. The supervised ranker uses all 12,853 training tweets. It includes each gold paper even when BM25 missed it. It mines negatives at ranks 1, 2, 3, 4, 8, 16, 24, and 40 after removing the gold paper from the top 41.
+
+The optional `neural` profile for `quantity-evidence` adds E5-small-v2 cosine retrieval, rank fusion of the top 100 BM25 and dense candidates with `k=60`, and MiniLM-L6-v2 scoring of the full abstract and selected sentence. It reranks the same 30 fused candidates in the neural ablations. The released weights run locally and require no LLM API. [E5 model card](https://huggingface.co/intfloat/e5-small-v2) · [MiniLM model card](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2)
+
+Development evaluates every variant on 1,400 labeled tweets. It freezes the highest-MRR@5 variant in each ablation family and the best system across the four projects. MRR@1 breaks ties, then the declared variant order. Prediction uses the 1,446 unlabeled test tweets. The scorer reads test gold after the frozen predictions have been saved.
+
+## Results
+
+<!-- BENCHMARK_RESULTS_START -->
+
+Dataset: CheckThat! 2025 Task 4b. Quantity profile: `cpu`.
+
+Selected on dev: **Supervised pairwise reranking** (`pairwise_blend_l2_0p1_bm25_0p5`).
+
+| Project | Method | Dev MRR@1 | Dev MRR@5 | Test MRR@1 | Test MRR@5 |
+|---|---|---:|---:|---:|---:|
+| Field-aware BM25 and feedback | `bm25` | 0.5871 | 0.6350 | 0.4654 | 0.5191 |
+| Field-aware BM25 and feedback | **`bm25f_title_3`** | 0.6000 | 0.6430 | 0.4834 | 0.5349 |
+| Field-aware BM25 and feedback | `bm25f_prf_title_3_alpha_0.15` | 0.5971 | 0.6392 | 0.4820 | 0.5360 |
+| Latent semantic retrieval | **`bm25`** | 0.5871 | 0.6350 | 0.4654 | 0.5191 |
+| Latent semantic retrieval | `tfidf` | 0.5521 | 0.6077 | 0.4156 | 0.4825 |
+| Latent semantic retrieval | `lsi_128` | 0.3457 | 0.4095 | 0.2289 | 0.2936 |
+| Latent semantic retrieval | `bm25_lsi_128_rrf_20` | 0.4750 | 0.5443 | 0.3520 | 0.4285 |
+| Supervised pairwise reranking | `bm25` | 0.5871 | 0.6350 | 0.4654 | 0.5191 |
+| Supervised pairwise reranking | `pairwise_l2_0p1` | 0.5607 | 0.6043 | 0.4716 | 0.5135 |
+| Supervised pairwise reranking | `pairwise_deep_l2_0p1` | 0.5443 | 0.5852 | 0.4689 | 0.5052 |
+| Supervised pairwise reranking | **`pairwise_blend_l2_0p1_bm25_0p5`** | 0.6136 | 0.6554 | 0.4945 | 0.5438 |
+| Quantity and sentence evidence | **`bm25`** | 0.5871 | 0.6350 | 0.4654 | 0.5191 |
+| Quantity and sentence evidence | `sentence` | 0.5793 | 0.6240 | 0.4613 | 0.5145 |
+| Quantity and sentence evidence | `sentence_quantity_0.2` | 0.5800 | 0.6244 | 0.4627 | 0.5156 |
+
+Dev candidate recall: Supervised pairwise reranking (`bm25_at_30`) 0.8107, Supervised pairwise reranking (`bm25_at_100`) 0.8650, Quantity and sentence evidence (`bm25_top30`) 0.8107.
+
+The benchmark ran on CPU with Python 3.14.0, NumPy 2.4.0, and pandas 2.3.3.
+
+<!-- BENCHMARK_RESULTS_END -->
+
+## Discussion
+
+The comparison uses inverse document frequency and BM25 for lexical relevance, SVD and cosine similarity for latent semantic indexing, reciprocal rank fusion for combining candidate rankings, and supervised learning to rank for adjusting candidate order. Candidate recall measures whether the correct paper is available to a reranker. Reciprocal rank measures how early it appears in the top five. The quantity experiment also reports MRR for development tweets with and without a detectable quantity in `runs/dev_metrics.json`.
+
+The selected blend improves MRR@5 over BM25 by 0.0204 on dev and 0.0247 on test. Title weighting also improves BM25 on both splits. Feedback gives a small test gain over title weighting at the same title weight, while its dev score is lower. LSI fusion trails BM25 in this setting. On the 275 dev tweets with detected quantities, the quantity bonus moves sentence MRR@5 from 0.6065 to 0.6084.
+
+## How to run
+
+Open a terminal in this folder. Use Python 3.10 or newer. All four default projects run on CPU using NumPy and pandas.
+
+```bash
+python -m pip install -r requirements.txt
+python -m ir_project full --output-dir reproduce --readme README.md
+```
+
+The full command fetches the appropriate files at each stage, tunes on dev, predicts test, scores the frozen predictions, and updates this README. Use a fresh output directory such as `reproduce`; the included `runs` directory holds the completed experiment.
+
+If you already have the instructor's files, place them in a `data` folder and run `python -m ir_project full --data-dir data --output-dir reproduce --skip-download --readme README.md`. Use the original `subtask4b_collection_data.pkl` plus the `subtask4b_query_tweets_{train,dev,test,test_gold}.tsv` files. [Organizer's dataset and scorer](https://gitlab.com/checkthat_lab/clef2025-checkthat-lab/-/tree/main/task4/subtask_4b) · [Task definition and metric](https://checkthat.gitlab.io/clef2025/task4/)
+
+Run the stages separately to inspect development before predicting or to resume after a data download fails:
+
+```bash
+python fetch_data.py dev --data-dir data
+python -m ir_project dev --data-dir data --output-dir reproduce
+python fetch_data.py test --data-dir data
+python -m ir_project predict --data-dir data --output-dir reproduce
+python fetch_data.py score --data-dir data
+python evaluate_4b.py --gold data/subtask4b_query_tweets_test_gold.tsv --run-dir reproduce --readme README.md
+```
+
+To run one approach, add `--project field-feedback`, `--project latent-semantic`, `--project trained-reranker`, or `--project quantity-evidence` to `full` or `dev`, and use a separate output directory. `predict` reads the selected projects from that directory's `dev_config.json`.
+
+You can run the neural quantity experiment in a separate directory on a CUDA machine. Install a CUDA-enabled PyTorch build in that environment. The model checkpoints download on the first run.
+
+```bash
+python -m pip install -r requirements-neural.txt
+python -m ir_project full --project quantity-evidence --profile neural --device cuda --output-dir reproduce_neural
+```
+
+For a quick offline workflow check, run `python -m ir_project smoke`. On Kaggle, import `run_on_kaggle.ipynb` and attach `IR_Four_Projects.zip` as an input. The notebook runs the CPU experiment by default.
+
+`runs/test_predictions.tsv` is the selected system's submission file. Its header is `post_id` followed by `preds`, and each `preds` value is a Python list of five distinct `cord_uid` strings. The project subdirectories contain predictions for each frozen ablation. Keep the README and the selected prediction file in the repository you submit.
+
+## Team
+
+| Name | Roll number | Contribution |
+|---|---|---|
+| Nikilesh Thotamsetty | 24AI10012 | Add your actual contribution. |
+| Add other group members if applicable | | |
