@@ -23,6 +23,9 @@ _DURATION_UNITS = {
     **dict.fromkeys(("hours", "hour", "hrs", "hr", "h"), 3600),
     **dict.fromkeys(("days", "day"), 86400),
     **dict.fromkeys(("weeks", "week", "wks", "wk"), 604800),
+    # Use fixed 30-day months and 365-day years for duration matching.
+    **dict.fromkeys(("months", "month", "mos", "mo"), 2592000),
+    **dict.fromkeys(("years", "year", "yrs", "yr"), 31536000),
 }
 _PERCENT_UNITS = ("%", "percent", "per cent", "pct")
 _PEOPLE_UNITS = (

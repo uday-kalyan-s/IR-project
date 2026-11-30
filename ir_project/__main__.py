@@ -15,7 +15,7 @@ def arguments() -> argparse.Namespace:
     for mode in (dev, test, full):
         mode.add_argument("--data-dir", type=Path, default=Path("data"))
         mode.add_argument("--output-dir", type=Path, default=Path("runs"))
-        mode.add_argument("--device", help="local PyTorch device for COIL and neural quantity evidence, such as cuda or cpu")
+        mode.add_argument("--device", help="local PyTorch device for neural retrieval, such as cuda or cpu")
         mode.add_argument("--batch-size", type=int, default=32, help="neural inference batch size")
     for mode in (dev, full, smoke):
         mode.add_argument("--project", choices=["all", *PROJECTS], default="all")
@@ -23,6 +23,7 @@ def arguments() -> argparse.Namespace:
         mode.add_argument("--profile", choices=["cpu", "neural"], default="cpu", help="quantity evidence profile")
         mode.add_argument("--with-coil", action="store_true", help="include COIL when running all projects")
         mode.add_argument("--with-deep-retrieval", action="store_true", help="include Deep Retrieval when running all projects")
+        mode.add_argument("--with-learned-sparse", action="store_true", help="include SPLADE when running all projects")
         mode.add_argument("--deep-profile", choices=["small", "paper"], default="small",
                           help="Deep Retrieval models: small fits a 6 GB GPU, paper follows the publication")
     full.add_argument("--skip-download", action="store_true", help="use the official files already in --data-dir")
@@ -44,8 +45,11 @@ def main() -> None:
             return
 
         if args.project == "all":
-            requested = {"coil": getattr(args, "with_coil", False),
-                         "deep-retrieval": getattr(args, "with_deep_retrieval", False)}
+            requested = {
+                "coil": getattr(args, "with_coil", False),
+                "deep-retrieval": getattr(args, "with_deep_retrieval", False),
+                "learned-sparse": getattr(args, "with_learned_sparse", False),
+            }
             projects = [name for name in PROJECTS if name not in OPTIONAL_PROJECTS or requested[name]]
         else:
             projects = [args.project]

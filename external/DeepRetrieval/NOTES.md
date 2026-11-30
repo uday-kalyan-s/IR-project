@@ -10,7 +10,7 @@ Where the reimplementation follows the paper, and where it does not:
 
 | Part | Paper | `paper` profile | `small` profile |
 |---|---|---|---|
-| Lexical | BM25, lowercased, punctuation and hashtags removed, BPE subwords, top 30 | Same; BPE vocabulary is GPT-2's because the paper does not name one | Same |
+| Lexical | BM25, lowercased, punctuation and hashtags removed, BPE subwords, top 30 | Same; BPE vocabulary is GPT-2's because the paper does not name one | New runs strip the hashtag symbol and keep the word. The checked-in run used whole-hashtag removal. |
 | Dense model | INF-Retriever-v1 (7B), LoRA fine-tuned on train, top 100 | Same, Appendix B hyperparameters, two epochs, single GPU | INF-Retriever-v1-1.5B, no fine-tuning |
 | Checkpoint choice | Best dev Precision@100, which was epoch 2 | Fixed at epoch 2, so dev is never used for training choices | — |
 | Training hardware | 2 A100s with DDP, batch 4 per device | One GPU, batch 4 | — |

@@ -49,17 +49,20 @@ class BM25:
             self.idf[term] = idf
             self._postings[term] = indices, weights
 
-    def rank(self, query: str, depth: int) -> list[int]:
-        if depth <= 0:
-            return []
-
+    def score(self, query: str) -> np.ndarray:
+        """Return the BM25 scores for all papers in collection order."""
         scores = np.zeros(self.size, dtype=np.float64)
         for term, frequency in Counter(tokenize(query)).items():
             if term in self._postings:
                 indices, weights = self._postings[term]
                 scores[indices] += frequency * weights
 
-        return np.argsort(-scores, kind="stable")[:depth].tolist()
+        return scores
+
+    def rank(self, query: str, depth: int) -> list[int]:
+        if depth <= 0:
+            return []
+        return np.argsort(-self.score(query), kind="stable")[:depth].tolist()
 
 
 def _cache_path(cache_dir: Path, model_name: str, prefix: str, documents: list[str]) -> Path:

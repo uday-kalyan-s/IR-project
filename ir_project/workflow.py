@@ -21,11 +21,12 @@ PROJECTS = {
     "quantity-evidence": "Quantity and sentence evidence",
     "coil": "Contextualized exact match (COIL)",
     "deep-retrieval": "Deep Retrieval reimplementation",
+    "learned-sparse": "Learned sparse retrieval (SPLADE)",
 }
 # These need PyTorch and large model downloads, so "all" leaves them out unless requested.
-OPTIONAL_PROJECTS = {"coil", "deep-retrieval"}
+OPTIONAL_PROJECTS = {"coil", "deep-retrieval", "learned-sparse"}
 # Projects that learn from the training split.
-TRAINED_PROJECTS = {"trained-reranker", "deep-retrieval"}
+TRAINED_PROJECTS = {"trained-reranker", "deep-retrieval", "learned-sparse"}
 OFFICIAL_COUNTS = {COLLECTION: 7_718, TRAIN: 12_853, DEV: 1_400, TEST: 1_446}
 CONFIG_NAME = "dev_config.json"
 MANIFEST_NAME = "prediction_manifest.json"
@@ -104,12 +105,16 @@ def run_method(
     project: str, papers: list[Paper], unlabeled: list[Query], train: list[Query],
     variants: list[str] | None, folder: Path, profile: str, device: str | None, batch_size: int,
     deep_profile: str = "small",
+    *,
+    deep_keep_hashtags: bool | None = None,
 ) -> RunResult:
     module = import_module(f".{project.replace('-', '_')}", __package__)
+    options = {"keep_hashtags": deep_keep_hashtags} if project == "deep-retrieval" else {}
     return module.run(
         papers, unlabeled, train_queries=train if project in TRAINED_PROJECTS else [],
         variants=variants, cache_dir=folder / "cache", device=device, batch_size=batch_size,
         profile=deep_profile if project == "deep-retrieval" else profile,
+        **options,
     )
 
 
@@ -218,6 +223,7 @@ def develop(
     unlabeled = [Query(query.post_id, query.text) for query in queries]
     output.mkdir(parents=True, exist_ok=True)
     project_settings, reports, winning_rows = {}, {}, {}
+    deep_keep_hashtags = deep_profile == "small"
     for project in projects:
         start = perf_counter()
         print(f"Dev: {PROJECTS[project]}", flush=True)
@@ -225,6 +231,7 @@ def develop(
         directory.mkdir(exist_ok=True)
         result = run_method(
             project, papers, unlabeled, train, None, directory, profile, device, batch_size, deep_profile,
+            deep_keep_hashtags=deep_keep_hashtags,
         )
         validate_rankings(result.rankings, len(queries), paper_ids, None)
         report = dev_report(result, queries)
@@ -249,6 +256,7 @@ def develop(
     }
     if "deep-retrieval" in projects:
         config["deep_profile"] = deep_profile
+        config["deep_keep_hashtags"] = deep_keep_hashtags
     dev = {"paper_count": len(papers), "train_queries": len(train), "dev_queries": len(queries), "projects": reports}
     write_predictions(output / "dev_predictions.tsv", queries, winning_rows[selected])
     write_json(output / "dev_metrics.json", dev)
@@ -270,7 +278,13 @@ def predict(data_dir: Path, output: Path, device: str | None, batch_size: int) -
     source = require_file(data_dir / TEST)
     queries = read_queries(source, labeled=False)
     check_count(config["dataset"], TEST, queries)
-    papers, train, signatures = load_inputs(data_dir, list(projects), config["dataset"])
+    input_projects = list(projects)
+    # Earlier SPLADE runs froze zero-shot variants without a training split.
+    if "learned-sparse" in projects and TRAIN not in config["inputs_sha256"]:
+        methods = projects["learned-sparse"]["methods"]
+        if not any(method.startswith("splade_ft") for method in methods):
+            input_projects.remove("learned-sparse")
+    papers, train, signatures = load_inputs(data_dir, input_projects, config["dataset"])
     if any(config["inputs_sha256"].get(name) != signature for name, signature in signatures.items()):
         raise ValueError("The collection, training split, or COIL checkpoint changed since development. Use the frozen run's inputs.")
     paper_ids = {paper.uid for paper in papers}
@@ -282,6 +296,7 @@ def predict(data_dir: Path, output: Path, device: str | None, batch_size: int) -
         result = run_method(
             project, papers, queries, train, methods, directory, config["profile"], device, batch_size,
             config.get("deep_profile", "small"),
+            deep_keep_hashtags=config.get("deep_keep_hashtags", False),
         )
         validate_rankings(result.rankings, len(queries), paper_ids, methods)
         for method in methods:

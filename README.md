@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Given a tweet that implicitly refers to a scientific paper, this project ranks five likely sources from the 7,718 papers in the CheckThat! 2025 Task 4b CORD-19 collection. Four retrieval approaches share the same data, BM25 baseline, prediction format, and MRR scorer.
+Given a tweet that implicitly refers to a scientific paper, this project ranks five likely sources from the 7,718 papers in the CheckThat! 2025 Task 4b CORD-19 collection. Four CPU approaches and three optional projects (COIL, Deep Retrieval, and SPLADE) share the same data, BM25 baseline, prediction format, and MRR scorer.
 
 ## Method
 
@@ -17,9 +17,11 @@ The BM25 baseline in each project scores the joined title and abstract using `k1
 
 The optional `neural` profile for `quantity-evidence` adds E5-small-v2 cosine retrieval, rank fusion of the top 100 BM25 and dense candidates with `k=60`, and MiniLM-L6-v2 scoring of the full abstract and selected sentence. It reranks the same 30 fused candidates in the neural ablations. The released weights run locally and require no LLM API. [E5 model card](https://huggingface.co/intfloat/e5-small-v2) · [MiniLM model card](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2)
 
-Development evaluates every variant on 1,400 labeled tweets. It freezes the highest-MRR@5 variant in each ablation family and the best system across the four projects. MRR@1 breaks ties, then the declared variant order. Prediction uses the 1,446 unlabeled test tweets. The scorer reads test gold after the frozen predictions have been saved.
+Development evaluates every variant on 1,400 labeled tweets. It freezes the highest-MRR@5 variant in each ablation family and the best system across the projects included in the run. MRR@1 breaks ties, then the declared variant order. Prediction uses the 1,446 unlabeled test tweets. The scorer reads test gold after the frozen predictions have been saved.
 
 ## Results
+
+### Default CPU benchmark
 
 <!-- BENCHMARK_RESULTS_START -->
 
@@ -49,6 +51,19 @@ Dev candidate recall: Supervised pairwise reranking (`bm25_at_30`) 0.8107, Super
 The benchmark ran on CPU with Python 3.14.0, NumPy 2.4.0, and pandas 2.3.3.
 
 <!-- BENCHMARK_RESULTS_END -->
+
+### Optional runs
+
+Each row shows the method selected on dev in its own run. The reports include the shared BM25 baseline and the frozen variants.
+
+| Run | Dev-selected method | Dev MRR@5 | Test MRR@5 |
+|---|---|---:|---:|
+| [COIL](runs/coil_runs/results.md) | `bm25_coil_rrf_60` | 0.6519 | 0.5412 |
+| [Deep Retrieval small](runs/deep_retrieval_small/results.md) | `rerank` | 0.6981 | 0.5988 |
+| [SPLADE zero-shot](runs/splade_zeroshot/results.md) | `bm25_splade_rrf_20` | 0.6500 | 0.5620 |
+| [SPLADE fusion and fine-tuning](runs/splade_ft/results.md) | `splade_meta_blend_0p6` | 0.6841 | 0.5829 |
+
+See the [combined results](runs/results.md) for the overall ranking and all dev variants.
 
 ## Discussion
 
@@ -91,7 +106,7 @@ python -m ir_project full --project quantity-evidence --profile neural --device 
 
 For a quick offline workflow check, run `python -m ir_project smoke`. On Kaggle, import `run_on_kaggle.ipynb` and attach `IR_Four_Projects.zip` as an input. The notebook runs the CPU experiment by default.
 
-`runs/test_predictions.tsv` is the selected system's submission file. Its header is `post_id` followed by `preds`, and each `preds` value is a Python list of five distinct `cord_uid` strings. The project subdirectories contain predictions for each frozen ablation. Keep the README and the selected prediction file in the repository you submit.
+[`runs/test_predictions.tsv`](runs/test_predictions.tsv) contains the default CPU benchmark's selected predictions. Its header is `post_id` followed by `preds`, and each `preds` value is a Python list of five distinct `cord_uid` strings. The project subdirectories contain predictions for each frozen ablation. Keep the README and the selected prediction file in the repository you submit.
 
 ## COIL
 
@@ -138,6 +153,71 @@ python -m pip install -r requirements-deep.txt
 python -m ir_project full --project deep-retrieval --skip-download --batch-size 8 --output-dir runs/deep_retrieval_small
 python -m ir_project full --project deep-retrieval --deep-profile paper --skip-download --batch-size 8 --output-dir runs/deep_retrieval_paper
 ```
+
+## Learned sparse retrieval (SPLADE)
+
+The optional `learned-sparse` project uses the pretrained NAVER SPLADE++ checkpoint. It encodes cleaned tweets up to 128 tokens and papers up to 512 tokens, then ranks by sparse dot product using cached document postings. `splade_text` indexes title and abstract. `splade_enriched` also indexes the available author, journal, and publication date fields. [Checkpoint and model card](https://huggingface.co/naver/splade-cocondenser-ensembledistil)
+
+The original RRF variants combine the top 100 from `bm25_meta_clean` and `splade_enriched` at `k=20` or `k=60`. The added zero-shot variants combine metadata-aware BM25 with title-and-abstract SPLADE using RRF at `k=20` or a dev-selected weight of `0.5` or `0.6` on the SPLADE score. Blending scales each retriever's scores to [0, 1] per query over the union of both top-100 lists.
+
+The `splade_ft` variants fine-tune on the labeled training split for two epochs using two hard negatives per tweet, in-batch negatives, and FLOPS sparsity regularization. They compare the fine-tuned retriever alone and fused with metadata-aware BM25. Prediction reuses the hard negatives and checkpoint from the dev run.
+
+### Fusion and fine-tuning benchmark
+
+Dev selected the zero-shot score blend (`splade_meta_blend_0p6`) with **0.6841 MRR@5**. Its frozen test score was **0.5829 MRR@5**, compared with **0.5191** for the shared BM25 baseline.
+
+| Method | Dev MRR@1 | Dev MRR@5 | Test MRR@1 | Test MRR@5 |
+|---|---:|---:|---:|---:|
+| `bm25` | 0.5871 | 0.6350 | 0.4654 | 0.5191 |
+| `bm25_meta_clean` | 0.5921 | 0.6371 | 0.4654 | 0.5216 |
+| `splade_text` | 0.5957 | 0.6477 | 0.4931 | 0.5537 |
+| `splade_enriched` | 0.5779 | 0.6290 | 0.4938 | 0.5536 |
+| `bm25_splade_rrf_20` | 0.5936 | 0.6500 | 0.5007 | 0.5624 |
+| `splade_meta_rrf_20` | 0.6093 | 0.6648 | 0.4979 | 0.5639 |
+| **`splade_meta_blend_0p6`** | 0.6364 | 0.6841 | 0.5249 | 0.5829 |
+| `splade_ft` | 0.4064 | 0.4645 | 0.3645 | 0.4191 |
+| `splade_ft_meta_rrf_20` | 0.5643 | 0.6288 | 0.4896 | 0.5586 |
+| `splade_ft_meta_blend_0p6` | 0.6136 | 0.6633 | 0.5346 | 0.5926 |
+
+The fine-tuned score blend achieved the highest test MRR@5 within this SPLADE run (**0.5926**) and scored **0.6633** on dev. The frozen submission follows the dev selection. Standalone fine-tuning reduced dev MRR@5 from **0.6477** to **0.4645** and recall@100 from **0.8986** to **0.7964**, while mean training loss fell from **4.0214** to **0.8775** over two epochs.
+
+| Dev candidate set | Recall@100 |
+|---|---:|
+| `bm25_meta_clean_top100` | 0.8686 |
+| `splade_text_top100` | 0.8986 |
+| `splade_enriched_top100` | 0.8764 |
+| `splade_ft_top100` | 0.7964 |
+
+[Run report](runs/splade_ft/results.md) · [All 12 dev variants](runs/splade_ft/dev_metrics.json) · [Frozen test predictions](runs/splade_ft/test_predictions.tsv) · [Fine-tuned blend predictions](runs/splade_ft/learned-sparse/test_splade_ft_meta_blend_0p6.tsv)
+
+### Saved zero-shot benchmark
+
+This table records the original zero-shot run.
+
+| Method | Dev MRR@1 | Dev MRR@5 | Test MRR@1 | Test MRR@5 |
+|---|---:|---:|---:|---:|
+| `bm25` | 0.5871 | 0.6350 | 0.4654 | 0.5191 |
+| `bm25_meta_clean` | 0.5921 | 0.6371 | 0.4654 | 0.5216 |
+| `splade_text` | 0.5957 | 0.6477 | 0.4931 | 0.5537 |
+| `splade_enriched` | 0.5779 | 0.6290 | 0.4938 | 0.5534 |
+| **`bm25_splade_rrf_20`** | 0.5936 | **0.6500** | **0.5000** | **0.5620** |
+
+Fusion with `k=20` was selected on dev and improved test MRR@5 by **0.0429** over the shared BM25 baseline. Among the standalone SPLADE variants, title and abstract led on dev MRR@5 and recall@100. Dev recall@100 was **0.8986** for `splade_text`, **0.8764** for `splade_enriched`, and **0.8686** for `bm25_meta_clean`. The BM25 metadata variant applies tweet cleaning and metadata together.
+
+The saved run used CUDA and reused both document indexes for test prediction. See the [full report](runs/splade_zeroshot/results.md) and the [1,446 frozen test rankings](runs/splade_zeroshot/test_predictions.tsv).
+
+Install a CUDA-enabled PyTorch build version 2.6 or newer and use a fresh output directory. Run `python fetch_data.py dev --data-dir data` if the collection, train, or dev files are missing.
+
+```bash
+python -m pip install -r requirements-neural.txt
+python -m ir_project dev --project learned-sparse --data-dir data --device cuda --batch-size 16 --output-dir runs/splade_ft_dev
+```
+
+The CLI batch size controls mining and inference. Training uses four tweets per microbatch and accumulates four microbatches per update. On the full training split, each epoch has 3,214 microbatches and 804 scheduled optimizer updates.
+
+Use `runs/splade_ft_dev/dev_metrics.json` to inspect all 12 variants. `dev_results.md` lists the frozen family winners, and the console logs the mean loss each epoch. Use the same output directory for `predict` and keep its `learned-sparse/cache` subdirectory so prediction can reuse the dev checkpoint and mined negatives.
+
+Add `--with-learned-sparse` to include SPLADE when running the default projects together.
 
 ## Team
 

@@ -6,8 +6,8 @@ Re-Ranking." CLEF 2025 working notes, https://arxiv.org/abs/2505.23250
 
 The authors did not release code, so this follows the paper's description:
 
-1. BM25 over lowercased text with punctuation and hashtags removed, tokenized into BPE
-   subwords. Top 30 papers.
+1. BM25 over lowercased text with punctuation removed, tokenized into BPE subwords.
+   Top 30 papers. The paper profile drops hashtags and the small profile keeps their words.
 2. Dense retrieval with INF-Retriever (last-token pooling, cosine similarity). Top 100.
    The paper profile first fine-tunes it on the training tweets with LoRA and the
    multiple negatives ranking loss, using the hyperparameters in the paper's Appendix B.
@@ -96,16 +96,20 @@ _PUNCTUATION = re.compile(r"[^\w\s%]|_")
 
 
 class SubwordBM25:
-    """BM25 over BPE subwords after the paper's normalization."""
+    """BM25 over BPE subwords after lexical normalization."""
 
-    def __init__(self, texts: list[str]) -> None:
+    def __init__(self, texts: list[str], *, keep_hashtags: bool = True) -> None:
         from tokenizers import Tokenizer
 
+        self.keep_hashtags = keep_hashtags
         self.tokenizer = Tokenizer.from_pretrained(_BPE)
         self.bm25 = BM25([self._terms(text) for text in texts])
 
     def _terms(self, text: str) -> str:
-        text = _PUNCTUATION.sub(" ", _HASHTAG.sub(" ", text.lower()))
+        text = text.lower()
+        if not self.keep_hashtags:
+            text = _HASHTAG.sub(" ", text)
+        text = _PUNCTUATION.sub(" ", text)
         # Each subword ID becomes one alphanumeric term for the shared BM25 tokenizer.
         return " ".join(f"b{index}" for index in self.tokenizer.encode(text).ids)
 
@@ -379,6 +383,7 @@ def run(
     device: str | None,
     batch_size: int,
     profile: str,
+    keep_hashtags: bool | None = None,
 ) -> RunResult:
     if profile not in PROFILES:
         raise ValueError(f"Unknown Deep Retrieval profile {profile!r}; choose {', '.join(PROFILES)}")
@@ -394,7 +399,9 @@ def run(
 
     texts = [paper.text for paper in papers]
     words = BM25(texts)
-    subwords = SubwordBM25(texts)
+    if keep_hashtags is None:
+        keep_hashtags = profile == "small"
+    subwords = SubwordBM25(texts, keep_hashtags=keep_hashtags)
     lexical = [subwords.rank(query.text, settings.lexical_depth) for query in queries]
 
     adapter = _fine_tune(settings, papers, train_queries, target, cache_dir) if settings.fine_tune else None

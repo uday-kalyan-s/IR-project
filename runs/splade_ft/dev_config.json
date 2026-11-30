@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "dataset": "checkthat",
+  "profile": "cpu",
+  "projects": {
+    "learned-sparse": {
+      "methods": [
+        "bm25",
+        "bm25_meta_clean",
+        "splade_text",
+        "splade_enriched",
+        "bm25_splade_rrf_20",
+        "splade_meta_rrf_20",
+        "splade_meta_blend_0p6",
+        "splade_ft",
+        "splade_ft_meta_rrf_20",
+        "splade_ft_meta_blend_0p6"
+      ],
+      "selected": "splade_meta_blend_0p6"
+    }
+  },
+  "selected_project": "learned-sparse",
+  "selected_method": "splade_meta_blend_0p6",
+  "inputs_sha256": {
+    "subtask4b_collection_data.pkl": "904e313bffbb6c3758e86d4d0c5039cb73fd6e6b6ca4800c000f908868c66c12",
+    "subtask4b_query_tweets_train.tsv": "99c01f6ea75707f21ea1e445369366920cd23adc2fb411c8e7778b46f28388ec",
+    "subtask4b_query_tweets_dev.tsv": "dc0551f796be8dc8b7766eaaaa1fb311ad7c61f1aa55fdd42e5d9af59a226381"
+  }
+}
