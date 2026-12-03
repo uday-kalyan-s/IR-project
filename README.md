@@ -190,6 +190,8 @@ The fine-tuned score blend achieved the highest test MRR@5 within this SPLADE ru
 
 [Run report](runs/splade_ft/results.md) · [All 12 dev variants](runs/splade_ft/dev_metrics.json) · [Frozen test predictions](runs/splade_ft/test_predictions.tsv) · [Fine-tuned blend predictions](runs/splade_ft/learned-sparse/test_splade_ft_meta_blend_0p6.tsv)
 
+The [fine-tuned SPLADE checkpoint](models/splade-finetuned/README.md) includes the weights, tokenizer, and instructions to replay the frozen run.
+
 ### Saved zero-shot benchmark
 
 This table records the original zero-shot run.

@@ -19,6 +19,9 @@ __pycache__/
 *.bin
 *.pt
 
+# Package the specific checkpoint used in the saved SPLADE experiment.
+!/models/splade-finetuned/checkpoint/model.safetensors
+
 # Reference papers; link to them instead of redistributing
 /external/**/*.pdf
 
