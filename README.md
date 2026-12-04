@@ -19,7 +19,7 @@ This project ranks the five scientific papers most likely to be referenced by a 
 
 ## Results
 
-Sorted by descending dev MRR@5. Each method family contributes its dev-selected result. The table also includes the standalone fine-tuned E5 ablation, which had the highest test score, and the two distinct BM25 baselines. The shared baseline also represents the dev selection for the latent semantic and quantity experiments.
+Sorted by descending dev MRR@5. The table highlights dev-selected variants, the two BM25 baselines, the strongest LSI-based variant on dev, and the fine-tuned E5 ablation with the highest test score. Shared BM25 was the dev selection for the latent semantic and quantity experiments.
 
 | Method | Variant | Dev MRR@5 | Test MRR@5 |
 |---|---|---:|---:|
@@ -32,6 +32,7 @@ Sorted by descending dev MRR@5. Each method family contributes its dev-selected 
 | Field weighting | `bm25f_title_3` | 0.6430 | 0.5349 |
 | E5 pipeline BM25 baseline | `bm25` | 0.6353 | 0.5136 |
 | Shared BM25 baseline | `bm25` | 0.6350 | 0.5191 |
+| Latent semantic retrieval (BM25 + LSI) | `bm25_lsi_128_rrf_20` | 0.5443 | 0.4285 |
 
 MRR@5 averages the reciprocal rank of the correct paper across tweets, with zero assigned when it falls outside the top five. Models use the train split when supervised. The shared workflow breaks dev MRR@5 ties using dev MRR@1. [Full ablations, candidate recall, and runtimes](runs/results.md)
 
