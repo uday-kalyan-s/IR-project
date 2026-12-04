@@ -98,6 +98,18 @@ are available as PNG and PDF, with the underlying CSV data in the
 <!-- BENCHMARK_RESULTS_START -->
 <!-- BENCHMARK_RESULTS_END -->
 
+## Discussion
+
+This project uses five parts of the course:
+
+- **BM25** is the backbone. It is the baseline for every method, the first-stage retriever in every pipeline, and the source of hard negatives for training. Its variants (BM25F field weighting, BPE subwords, metadata fields) tested which lexical signals matter.
+- **Dense embeddings** from E5 and INF-Retriever represent tweets and papers as normalized vectors compared by cosine similarity. Fine-tuning E5 with a contrastive loss on BM25 hard negatives adapted a general embedding to the task.
+- **Bi-encoders and cross-encoders** shaped the design. The bi-encoder encodes papers once, offline, so it can search all 7,718 papers. The cross-encoder (BGE, MiniLM) reads the tweet and paper together, which is more accurate but too costly beyond a short list, so the submission reranks only the top 20 fused candidates.
+- **Latent semantic analysis** (TF-IDF with truncated SVD) tested whether low-rank topic vectors could match texts with different wording. It scored far below BM25, because tweets usually repeat rare exact terms from their source paper that the projection blurs.
+- **COIL** sits between lexical and dense retrieval. It keeps BM25's exact token matching but compares matched tokens with contextual BERT vectors, and fusing it with BM25 beat either one alone.
+
+Overall, lexical and semantic signals complement each other: the best system fuses BM25 with dense retrieval and then applies a cross-encoder.
+
 ## Reproduce or score the results
 
 Start from the repository root with Python 3.10 or newer. The course files can be placed in `data/`. The shared workflow can also download them by stage. [Dataset and scorer](https://gitlab.com/checkthat_lab/clef2025-checkthat-lab/-/tree/main/task4/subtask_4b)
