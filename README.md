@@ -39,7 +39,7 @@ Sorted by descending dev MRR@5. The table highlights dev-selected variants, the 
 | E5 neural pipeline | `hybrid_ft` | 0.6850 | 0.5928 |
 | SPLADE | `splade_meta_blend_0p6` | 0.6841 | 0.5829 |
 | E5 dense ablation (older pipeline) | `dense_ft` | 0.6645 | 0.6049 |
-| Supervised pairwise reranking | `pairwise_blend_l2_0p1_bm25_0p5` | 0.6554 | 0.5438 |
+| Supervised pairwise reranking | 2.20 ms | 3.19 sec | CPU sample; warm indexes |
 | COIL | `bm25_coil_rrf_60` | 0.6519 | 0.5412 |
 | Field weighting | `bm25f_title_3` | 0.6430 | 0.5349 |
 | E5 pipeline BM25 baseline | `bm25` | 0.6353 | 0.5136 |
@@ -54,7 +54,40 @@ small by **0.0132**. Its other variants were evaluated on dev only.
 [All 11 dev ablations and final test score](runs/e5_bge_budget/results.md) ·
 [Frozen selection and protocol](runs/e5_bge_budget/README.md)
 
-### Runtime and inference estimates
+### Inference estimates across methods
+
+CPU estimates use 64 sampled dev tweets against all 7,718 papers, one warmup,
+and five timed repeats on an **Intel i7-14650HX** with one BLAS thread. They
+exclude index construction and training. Neural rows use the saved run timings
+and are labeled separately: **whole-stage proxies include setup and multiple
+variants**, so they are budget estimates rather than comparable inference
+benchmarks. The older E5 row is an architecture estimate using the current
+384-token recipe, not a timing measurement of that older implementation.
+
+| Method | Per tweet / batch average | 1,446 tweets | Basis and scope |
+|---|---:|---:|---|
+| Shared BM25 | 0.65 ms | 0.94 sec | CPU sample; warm indexes |
+| Older E5 pipeline: BM25 | 24.56 ms | 35.52 sec | CPU sample; warm indexes |
+| Field weighting: BM25F | 0.69 ms | 0.99 sec | CPU sample; warm indexes |
+| BM25F + feedback | 1.51 ms | 2.19 sec | CPU sample; warm indexes |
+| TF-IDF | 0.63 ms | 0.91 sec | CPU sample; warm indexes |
+| LSI-128 | 0.49 ms | 0.70 sec | CPU sample; warm indexes |
+| BM25 + LSI-128 | 1.24 ms | 1.79 sec | CPU sample; warm indexes |
+| Supervised pairwise reranking | 2.20 ms | 3.19 sec | CPU sample; warm indexes |
+| Sentence evidence | 3.69 ms | 5.34 sec | CPU sample; warm indexes |
+| Sentence + quantity evidence | 3.71 ms | 5.37 sec | CPU sample; warm indexes |
+| Older E5 dense / BM25 + E5 | ~120 ms averaged | ~2.9 min | T4 architecture proxy including corpus encoding; **not the older run measured** |
+| COIL + BM25 | ~57 ms averaged | ~83 sec | Whole dev-stage budget proxy; hardware unrecorded |
+| Deep Retrieval small | ~2.70 sec averaged | ~65.1 min | Whole dev-stage budget proxy; hardware unrecorded |
+| SPLADE zero-shot / lexical fusion | ~148 ms averaged | ~3.6 min | Whole zero-shot dev-stage budget proxy; hardware unrecorded |
+| Current E5 + BM25 + BGE | ~522 ms averaged | **~12.6 min** | T4 observed full prediction stage, including paper encoding |
+
+The full prediction-stage averages include fixed setup costs; they are not
+interactive request latency. Current BGE alone averages ~0.40 sec/tweet across
+batches. No test gold or relevance scores were used for these timing tests.
+[Protocol, setup costs, caveats, raw measurements, and reproduction](runs/runtime/README.md).
+
+### Current E5/BGE stage timings
 
 Times below come from the successful run on **one Tesla T4**, using E5 batch
 size 16 at 384 tokens and BGE FP16 batch size 8 at 512 tokens. Training batch

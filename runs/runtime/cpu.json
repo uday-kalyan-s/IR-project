@@ -1,0 +1,227 @@
+{
+  "cpu": "Intel(R) Core(TM) i7-14650HX",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "numpy_version": "2.4.6",
+  "python_version": "3.11.15",
+  "blas_threads": 1,
+  "paper_count": 7718,
+  "samples": 64,
+  "seed": 42,
+  "repeats": 5,
+  "query_ids": [
+    "13254",
+    "2263",
+    "499",
+    "5825",
+    "5090",
+    "4586",
+    "2865",
+    "2125",
+    "14111",
+    "11290",
+    "1749",
+    "12253",
+    "8708",
+    "675",
+    "628",
+    "1904",
+    "4497",
+    "4772",
+    "10465",
+    "12517",
+    "530",
+    "11631",
+    "4093",
+    "13445",
+    "8678",
+    "4514",
+    "9243",
+    "12214",
+    "5887",
+    "173",
+    "3282",
+    "8715",
+    "7178",
+    "3180",
+    "4449",
+    "7135",
+    "1875",
+    "7895",
+    "1985",
+    "7489",
+    "7208",
+    "12579",
+    "5506",
+    "889",
+    "9481",
+    "11071",
+    "2558",
+    "7867",
+    "1517",
+    "11431",
+    "6179",
+    "13046",
+    "12834",
+    "7514",
+    "11962",
+    "3942",
+    "1365",
+    "958",
+    "13669",
+    "4706",
+    "6104",
+    "1536",
+    "2116",
+    "9347"
+  ],
+  "source_sha256": "55879c7d941d719295a9d91d7b7988ca25d3937b2b852439062e8b65e7fbcb34",
+  "input_sha256": {
+    "subtask4b_collection_data.pkl": "904e313bffbb6c3758e86d4d0c5039cb73fd6e6b6ca4800c000f908868c66c12",
+    "subtask4b_query_tweets_dev.tsv": "dc0551f796be8dc8b7766eaaaa1fb311ad7c61f1aa55fdd42e5d9af59a226381",
+    "subtask4b_query_tweets_train.tsv": "99c01f6ea75707f21ea1e445369366920cd23adc2fb411c8e7778b46f28388ec"
+  },
+  "setup_seconds": {
+    "bm25_index": 1.0277696079992893,
+    "legacy_bm25_index": 0.5873944100003428,
+    "bm25f_index": 1.4030860069997289,
+    "tfidf_vocabulary": 0.5176536669987399,
+    "tfidf_document_matrix": 0.6309934460005024,
+    "tfidf_postings": 0.08066620700083149,
+    "lsi_fit": 2.5651632259996404,
+    "pairwise_features": 0.7132311830009712,
+    "pairwise_weights_load_or_fit": 0.027881482999873697,
+    "sentence_splitting": 3.712845109999762
+  },
+  "methods": {
+    "bm25": {
+      "block_seconds": [
+        0.04164130499884777,
+        0.04161321700121334,
+        0.04164613099965209,
+        0.041880811000737594,
+        0.04163942499872064
+      ],
+      "median_seconds_per_query": 0.0006506453906069964,
+      "estimated_1446_query_seconds": 0.9408332348177169,
+      "archived_predictions_matched": 64,
+      "archive": "runs/nikilesh_runs/field-feedback/dev_bm25.tsv"
+    },
+    "legacy_bm25": {
+      "block_seconds": [
+        1.5723320029992465,
+        1.5650996909989772,
+        1.575392249998913,
+        1.572010161000435,
+        1.5495050519984943
+      ],
+      "median_seconds_per_query": 0.024562658765631795,
+      "estimated_1446_query_seconds": 35.517604575103576,
+      "archived_predictions_matched": 64,
+      "archive": "runs/e5_neural/predictions/dev_bm25.tsv"
+    },
+    "bm25f_title_3": {
+      "block_seconds": [
+        0.04378556699884939,
+        0.04401555299955362,
+        0.04420523600128945,
+        0.043863236000106554,
+        0.04356358600125532
+      ],
+      "median_seconds_per_query": 0.0006853630625016649,
+      "estimated_1446_query_seconds": 0.9910349883774074,
+      "archived_predictions_matched": 64,
+      "archive": "runs/nikilesh_runs/field-feedback/dev_bm25f_title_3.tsv"
+    },
+    "bm25f_prf_title_3_alpha_0.15": {
+      "block_seconds": [
+        0.09751962100017408,
+        0.09692151099989132,
+        0.0969472990000213,
+        0.09688199500124028,
+        0.09765611100010574
+      ],
+      "median_seconds_per_query": 0.0015148015468753329,
+      "estimated_1446_query_seconds": 2.1904030367817313,
+      "archived_predictions_matched": 64,
+      "archive": "runs/nikilesh_runs/field-feedback/dev_bm25f_prf_title_3_alpha_0.15.tsv"
+    },
+    "tfidf": {
+      "block_seconds": [
+        0.04044685299959383,
+        0.04035970999939309,
+        0.04024307200052135,
+        0.040188232000218704,
+        0.040092008999636164
+      ],
+      "median_seconds_per_query": 0.0006287980000081461,
+      "estimated_1446_query_seconds": 0.9092419080117793,
+      "archived_predictions_matched": 64,
+      "archive": "runs/nikilesh_runs/latent-semantic/dev_tfidf.tsv"
+    },
+    "lsi_128": {
+      "block_seconds": [
+        0.031090591999600292,
+        0.031418275999385514,
+        0.031091757000467624,
+        0.03113043200028187,
+        0.03095575500083214
+      ],
+      "median_seconds_per_query": 0.0004858087031323066,
+      "estimated_1446_query_seconds": 0.7024793847293154,
+      "archived_predictions_matched": 64,
+      "archive": "runs/nikilesh_runs/latent-semantic/dev_lsi_128.tsv"
+    },
+    "bm25_lsi_128_rrf_20": {
+      "block_seconds": [
+        0.07900261800023145,
+        0.08048320899979444,
+        0.08211308699901565,
+        0.07938612399993872,
+        0.07943567199981771
+      ],
+      "median_seconds_per_query": 0.0012411823749971518,
+      "estimated_1446_query_seconds": 1.7947497142458815,
+      "archived_predictions_matched": 64,
+      "archive": "runs/nikilesh_runs/latent-semantic/dev_bm25_lsi_128_rrf_20.tsv"
+    },
+    "pairwise_blend_l2_0p1_bm25_0p5": {
+      "block_seconds": [
+        0.1408092720012064,
+        0.14125058500030718,
+        0.14104814299935242,
+        0.14116626599934534,
+        0.1408000669998728
+      ],
+      "median_seconds_per_query": 0.0022038772343648816,
+      "estimated_1446_query_seconds": 3.1868064808916188,
+      "archived_predictions_matched": 64,
+      "archive": "runs/nikilesh_runs/trained-reranker/dev_pairwise_blend_l2_0p1_bm25_0p5.tsv"
+    },
+    "sentence": {
+      "block_seconds": [
+        0.23946731599971827,
+        0.23370954299934965,
+        0.23690150099901075,
+        0.23627687999942282,
+        0.23643818399978045
+      ],
+      "median_seconds_per_query": 0.0036943466249965695,
+      "estimated_1446_query_seconds": 5.3420252197450395,
+      "archived_predictions_matched": 64,
+      "archive": "runs/nikilesh_runs/quantity-evidence/dev_sentence.tsv"
+    },
+    "sentence_quantity_0.2": {
+      "block_seconds": [
+        0.2376789749996533,
+        0.23489962900021055,
+        0.23867424399941228,
+        0.23776702399845817,
+        0.23763658700045198
+      ],
+      "median_seconds_per_query": 0.0037137339843695827,
+      "estimated_1446_query_seconds": 5.370059341398417,
+      "archived_predictions_matched": 64,
+      "archive": "runs/nikilesh_runs/quantity-evidence/dev_sentence_quantity_0.2.tsv"
+    }
+  }
+}

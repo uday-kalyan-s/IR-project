@@ -1,0 +1,38 @@
+{
+  "coil": {
+    "source": "runs/coil/dev_metrics.json",
+    "dev_stage_seconds": 80.017,
+    "dev_queries": 1400,
+    "estimated_1446_stage_budget_seconds": 82.64613,
+    "basis": "Whole dev-stage budget proxy, NOT isolated inference",
+    "hardware": "Not recorded",
+    "includes_training": false
+  },
+  "deep_retrieval_small": {
+    "source": "runs/deep_retrieval_small/dev_metrics.json",
+    "dev_stage_seconds": 3782.981,
+    "dev_queries": 1400,
+    "estimated_1446_stage_budget_seconds": 3907.2789471428573,
+    "basis": "Whole dev-stage budget proxy, NOT isolated inference",
+    "hardware": "Not recorded",
+    "includes_training": false
+  },
+  "splade_zero_shot": {
+    "source": "runs/splade_zeroshot/dev_metrics.json",
+    "dev_stage_seconds": 207.859,
+    "dev_queries": 1400,
+    "estimated_1446_stage_budget_seconds": 214.68865285714287,
+    "basis": "Whole dev-stage budget proxy, NOT isolated inference",
+    "hardware": "Not recorded",
+    "includes_training": false
+  },
+  "splade_fine_tuned": {
+    "source": "runs/splade_ft/dev_metrics.json",
+    "dev_stage_seconds": 3871.026,
+    "dev_queries": 1400,
+    "estimated_1446_stage_budget_seconds": 3998.216854285714,
+    "basis": "Whole dev-stage budget proxy, NOT isolated inference",
+    "hardware": "Not recorded",
+    "includes_training": true
+  }
+}

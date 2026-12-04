@@ -1,0 +1,11 @@
+{
+  "source": "runs/e5_bge_budget/timing.json",
+  "estimated_1446_query_seconds": 173.31438201195533,
+  "formula": "test_prediction_stage.elapsed_seconds - test_reranking.estimated_full_split_seconds",
+  "basis": "Architecture proxy for E5-base dense/hybrid prediction including corpus encoding; not a measurement of the older pipeline",
+  "assumptions": [
+    "One T4; same 384-token limit and batch settings as the current run",
+    "Subtracting estimated BGE work leaves a residual that still includes model-loading and other overhead",
+    "Different limits, batching, CPUs, and model loading change the actual older-pipeline runtime"
+  ]
+}
