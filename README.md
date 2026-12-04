@@ -318,9 +318,7 @@ python -m ir_project full --project coil --device cuda --output-dir reproduce_co
 | Name | Roll number | GitHub | Contribution |
 |---|---|---|---|
 | Ibtesam Ahmed | 24AI10027 | [ibte7](https://github.com/ibte7) | Implemented the final E5/BM25/BGE experiment, Kaggle remote training, evaluation artifacts, plots, runtime benchmarks, and submission documentation. |
-| Nikilesh Thotamsetty | 24AI10012 | | |
-| Sai Dharani dhar Ram | | | Added the separate BM25/E5 neural pipeline, dense fine-tuning, fusion, MiniLM reranking, and saved experiment results. |
-| | | [uday-kalyan-s](https://github.com/uday-kalyan-s) | Integrated the shared workflow, added COIL and Deep Retrieval, wrote method descriptions, and organized run archives. |
-| | | [balasiva2006](https://github.com/balasiva2006) | Implemented SPLADE experiments and fine-tuning, checkpoint restoration, and consolidated benchmark results. |
-
-Contributions reflect the recorded commits; unconfirmed details are left blank.
+| Nikilesh Thotamsetty | 24AI10047 | [Nikilesh Thotamsetty](https://github.com/Nilesh123786512) | Built the original four-project pipeline: shared data loading, BM25 baseline, MRR scorer and workflow runner; field-aware BM25F with pseudo relevance feedback, TF-IDF/LSI with rank fusion, the supervised pairwise reranker, and quantity/sentence evidence ranking; Kaggle notebook and the first frozen dev/test runs. |
+| Sai Dharani dhar Ram | 24AI10004 | [Dharanidhar-17-09-2006](https://github.com/Dharanidhar-17-09-2006) | Built the separate neural pipeline: BM25 and E5 retrieval, dense fine-tuning, rank fusion, MiniLM reranking, and saved experiment results with dev and test evaluation. |
+| Uday Kalyan S | 24AI10014 | [uday-kalyan-s](https://github.com/uday-kalyan-s) | Integrated the shared workflow, added COIL and Deep Retrieval, wrote method descriptions, and organized run archives. |
+| Bala Siva | 24AI10012 | [balasiva2006](https://github.com/balasiva2006) | Implemented SPLADE experiments and fine-tuning, checkpoint restoration, and consolidated benchmark results. |
