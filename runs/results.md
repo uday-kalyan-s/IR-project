@@ -2,44 +2,51 @@
 
 Dataset: CheckThat! 2025 Task 4b, with 7,718 papers, 12,853 training tweets, 1,400 dev tweets and 1,446 test tweets. Quantity profile: `cpu`.
 
-The five runs record matching collection and dev hashes, and their predictions cover the same 1,446 test posts in the same order. The four default CPU projects come from this folder. The optional reports cover [COIL](coil_runs/results.md), [Deep Retrieval small](deep_retrieval_small/results.md), [SPLADE zero-shot](splade_zeroshot/results.md), and [SPLADE fusion and fine-tuning](splade_ft/results.md).
+The five shared-workflow runs record matching collection and dev hashes, and their predictions cover the same 1,446 test posts in the same order. The E5 neural pipeline contributes six variants from a separate workflow. [E5 pipeline methods](../neural-ir/README.md) The four default CPU projects come from this folder. The optional reports cover [COIL](coil_runs/results.md), [Deep Retrieval small](deep_retrieval_small/results.md), [SPLADE zero-shot](splade_zeroshot/results.md), and [SPLADE fusion and fine-tuning](splade_ft/results.md).
 
-Deep Retrieval small (`rerank`, marked †) leads the combined runs with **0.6981 dev MRR@5** and **0.5988 test MRR@5**. The latest SPLADE run selected `splade_meta_blend_0p6` on dev (**0.6841** dev, **0.5829** test). Its fine-tuned score-blend ablation scored **0.5926** on test. [Deep Retrieval predictions](deep_retrieval_small/test_predictions.tsv) · [Dev-selected SPLADE predictions](splade_ft/test_predictions.tsv) · [Default CPU predictions](test_predictions.tsv)
+Deep Retrieval small (`rerank`, marked †) has the highest dev MRR@5 (**0.6981**) and is the submission choice. It scored **0.5988** on test. The E5 pipeline selected `hybrid_ft` (**0.6850** dev, **0.5928** test). Its standalone `dense_ft` ablation had the highest observed test MRR@5 (**0.6049**). [E5 pipeline predictions](../neural-ir/predictions/test_predictions.tsv)
+
+The latest SPLADE run selected `splade_meta_blend_0p6` on dev (**0.6841** dev, **0.5829** test). Its fine-tuned score-blend ablation scored **0.5926** on test. [Deep Retrieval predictions](deep_retrieval_small/test_predictions.tsv) · [Dev-selected SPLADE predictions](splade_ft/test_predictions.tsv) · [Default CPU predictions](test_predictions.tsv)
 
 ## Overall ranking
 
-Frozen methods ordered by dev MRR@5, with dev MRR@1 breaking ties. For overlapping SPLADE variants, the overall table uses the latest run. Both runs are listed separately below. The shared BM25 baseline appears once.
+Frozen methods ordered by dev MRR@5, with dev MRR@1 breaking ties. For overlapping SPLADE variants, the overall table uses the latest run. Both runs are listed separately below. The shared BM25 baseline appears once. The E5 pipeline uses a separate BM25 tokenizer and baseline.
 
 | Rank | Method | Project | Dev MRR@1 | Dev MRR@5 | Test MRR@1 | Test MRR@5 |
 |---:|---|---|---:|---:|---:|---:|
 | 1 | **`rerank`** † | Deep Retrieval reimplementation (`small`) | 0.6486 | 0.6981 | 0.5346 | 0.5988 |
-| 2 | `splade_meta_blend_0p6` | Learned sparse retrieval (SPLADE) | 0.6364 | 0.6841 | 0.5249 | 0.5829 |
-| 3 | `dense` | Deep Retrieval reimplementation (`small`) | 0.6100 | 0.6677 | 0.4931 | 0.5681 |
-| 4 | `splade_meta_rrf_20` | Learned sparse retrieval (SPLADE) | 0.6093 | 0.6648 | 0.4979 | 0.5639 |
-| 5 | `splade_ft_meta_blend_0p6` | Learned sparse retrieval (SPLADE) | 0.6136 | 0.6633 | 0.5346 | 0.5926 |
-| 6 | `pairwise_blend_l2_0p1_bm25_0p5` | Supervised pairwise reranking | 0.6136 | 0.6554 | 0.4945 | 0.5438 |
-| 7 | `bm25_coil_rrf_60` | Contextualized exact match (COIL) | 0.6043 | 0.6519 | 0.4834 | 0.5412 |
-| 8 | `bm25_splade_rrf_20` | Learned sparse retrieval (SPLADE) | 0.5936 | 0.6500 | 0.5007 | 0.5624 |
-| 9 | `splade_text` | Learned sparse retrieval (SPLADE) | 0.5957 | 0.6477 | 0.4931 | 0.5537 |
-| 10 | `bm25f_title_3` | Field-aware BM25 and feedback | 0.6000 | 0.6430 | 0.4834 | 0.5349 |
-| 11 | `bm25f_prf_title_3_alpha_0.15` | Field-aware BM25 and feedback | 0.5971 | 0.6392 | 0.4820 | 0.5360 |
-| 12 | `coil_full` | Contextualized exact match (COIL) | 0.5950 | 0.6387 | 0.4889 | 0.5408 |
-| 13 | `bm25_meta_clean` | Learned sparse retrieval (SPLADE) | 0.5921 | 0.6371 | 0.4654 | 0.5216 |
-| 14 | `bm25` | Shared baseline | 0.5871 | 0.6350 | 0.4654 | 0.5191 |
-| 15 | `splade_enriched` | Learned sparse retrieval (SPLADE) | 0.5779 | 0.6290 | 0.4938 | 0.5536 |
-| 16 | `splade_ft_meta_rrf_20` | Learned sparse retrieval (SPLADE) | 0.5643 | 0.6288 | 0.4896 | 0.5586 |
-| 17 | `sentence_quantity_0.2` | Quantity and sentence evidence | 0.5800 | 0.6244 | 0.4627 | 0.5156 |
-| 18 | `bm25_bpe` | Deep Retrieval reimplementation (`small`) | 0.5729 | 0.6242 | 0.4523 | 0.5111 |
-| 19 | `sentence` | Quantity and sentence evidence | 0.5793 | 0.6240 | 0.4613 | 0.5145 |
-| 20 | `coil_tok_only` | Contextualized exact match (COIL) | 0.5714 | 0.6131 | 0.4661 | 0.5147 |
-| 21 | `tfidf` | Latent semantic retrieval | 0.5521 | 0.6077 | 0.4156 | 0.4825 |
-| 22 | `pairwise_l2_0p1` | Supervised pairwise reranking | 0.5607 | 0.6043 | 0.4716 | 0.5135 |
-| 23 | `pairwise_deep_l2_0p1` | Supervised pairwise reranking | 0.5443 | 0.5852 | 0.4689 | 0.5052 |
-| 24 | `bm25_lsi_128_rrf_20` | Latent semantic retrieval | 0.4750 | 0.5443 | 0.3520 | 0.4285 |
-| 25 | `splade_ft` | Learned sparse retrieval (SPLADE) | 0.4064 | 0.4645 | 0.3645 | 0.4191 |
-| 26 | `lsi_128` | Latent semantic retrieval | 0.3457 | 0.4095 | 0.2289 | 0.2936 |
-| 27 | `coil_cls_only` | Contextualized exact match (COIL) | 0.2621 | 0.3150 | 0.1729 | 0.2234 |
-
+| 2 | `hybrid_ft` | E5 neural pipeline | 0.6229 | 0.6850 | 0.5242 | 0.5928 |
+| 3 | `splade_meta_blend_0p6` | Learned sparse retrieval (SPLADE) | 0.6364 | 0.6841 | 0.5249 | 0.5829 |
+| 4 | `hybrid_zs` | E5 neural pipeline | 0.6250 | 0.6813 | 0.4889 | 0.5601 |
+| 5 | `dense` | Deep Retrieval reimplementation (`small`) | 0.6100 | 0.6677 | 0.4931 | 0.5681 |
+| 6 | `splade_meta_rrf_20` | Learned sparse retrieval (SPLADE) | 0.6093 | 0.6648 | 0.4979 | 0.5639 |
+| 7 | `dense_ft` | E5 neural pipeline | 0.6079 | 0.6645 | 0.5311 | 0.6049 |
+| 8 | `splade_ft_meta_blend_0p6` | Learned sparse retrieval (SPLADE) | 0.6136 | 0.6633 | 0.5346 | 0.5926 |
+| 9 | `pairwise_blend_l2_0p1_bm25_0p5` | Supervised pairwise reranking | 0.6136 | 0.6554 | 0.4945 | 0.5438 |
+| 10 | `bm25_coil_rrf_60` | Contextualized exact match (COIL) | 0.6043 | 0.6519 | 0.4834 | 0.5412 |
+| 11 | `bm25_splade_rrf_20` | Learned sparse retrieval (SPLADE) | 0.5936 | 0.6500 | 0.5007 | 0.5624 |
+| 12 | `splade_text` | Learned sparse retrieval (SPLADE) | 0.5957 | 0.6477 | 0.4931 | 0.5537 |
+| 13 | `bm25f_title_3` | Field-aware BM25 and feedback | 0.6000 | 0.6430 | 0.4834 | 0.5349 |
+| 14 | `bm25f_prf_title_3_alpha_0.15` | Field-aware BM25 and feedback | 0.5971 | 0.6392 | 0.4820 | 0.5360 |
+| 15 | `coil_full` | Contextualized exact match (COIL) | 0.5950 | 0.6387 | 0.4889 | 0.5408 |
+| 16 | `dense_zs` | E5 neural pipeline | 0.5800 | 0.6375 | 0.4454 | 0.5186 |
+| 17 | `bm25_meta_clean` | Learned sparse retrieval (SPLADE) | 0.5921 | 0.6371 | 0.4654 | 0.5216 |
+| 18 | `bm25` | E5 neural pipeline | 0.5850 | 0.6353 | 0.4585 | 0.5136 |
+| 19 | `bm25` | Shared baseline | 0.5871 | 0.6350 | 0.4654 | 0.5191 |
+| 20 | `splade_enriched` | Learned sparse retrieval (SPLADE) | 0.5779 | 0.6290 | 0.4938 | 0.5536 |
+| 21 | `splade_ft_meta_rrf_20` | Learned sparse retrieval (SPLADE) | 0.5643 | 0.6288 | 0.4896 | 0.5586 |
+| 22 | `hybrid_ft_rerank` | E5 neural pipeline | 0.5586 | 0.6260 | 0.5007 | 0.5657 |
+| 23 | `sentence_quantity_0.2` | Quantity and sentence evidence | 0.5800 | 0.6244 | 0.4627 | 0.5156 |
+| 24 | `bm25_bpe` | Deep Retrieval reimplementation (`small`) | 0.5729 | 0.6242 | 0.4523 | 0.5111 |
+| 25 | `sentence` | Quantity and sentence evidence | 0.5793 | 0.6240 | 0.4613 | 0.5145 |
+| 26 | `coil_tok_only` | Contextualized exact match (COIL) | 0.5714 | 0.6131 | 0.4661 | 0.5147 |
+| 27 | `tfidf` | Latent semantic retrieval | 0.5521 | 0.6077 | 0.4156 | 0.4825 |
+| 28 | `pairwise_l2_0p1` | Supervised pairwise reranking | 0.5607 | 0.6043 | 0.4716 | 0.5135 |
+| 29 | `pairwise_deep_l2_0p1` | Supervised pairwise reranking | 0.5443 | 0.5852 | 0.4689 | 0.5052 |
+| 30 | `bm25_lsi_128_rrf_20` | Latent semantic retrieval | 0.4750 | 0.5443 | 0.3520 | 0.4285 |
+| 31 | `splade_ft` | Learned sparse retrieval (SPLADE) | 0.4064 | 0.4645 | 0.3645 | 0.4191 |
+| 32 | `lsi_128` | Latent semantic retrieval | 0.3457 | 0.4095 | 0.2289 | 0.2936 |
+| 33 | `coil_cls_only` | Contextualized exact match (COIL) | 0.2621 | 0.3150 | 0.1729 | 0.2234 |
 ## All variants by project
 
 Bold marks the variant selected on dev within each project. A dash means the variant was not run on test.
@@ -156,6 +163,19 @@ Reimplementation of Sager et al. (CheckThat! 2025, 3rd on test) from their paper
 | `splade_ft_meta_blend_0p6` | 0.6136 | 0.6633 | 0.5346 | 0.5926 |
 
 Training mean loss fell from **4.0214** in epoch 1 to **0.8775** in epoch 2. Standalone fine-tuning reduced dev recall@100 from **0.8986** for title-and-abstract SPLADE to **0.7964**. The fine-tuned blend nevertheless had the highest test MRR@5 in this run.
+
+### E5 neural pipeline
+
+The hybrid variant combines the BM25 and fine-tuned E5 top-100 lists using RRF. Recall is measured at 100 except for the cross-encoder reranker (depth 30).
+
+| System | Dev MRR@1 | Dev MRR@5 | Dev candidate recall | Test MRR@1 | Test MRR@5 |
+|---|---:|---:|---:|---:|---:|
+| `bm25` | 0.5850 | 0.6353 | 0.8686 | 0.4585 | 0.5136 |
+| `dense_zs` | 0.5800 | 0.6375 | 0.9107 | 0.4454 | 0.5186 |
+| `hybrid_zs` | 0.6250 | 0.6813 | 0.9214 | 0.4889 | 0.5601 |
+| `dense_ft` | 0.6079 | 0.6645 | 0.9421 | 0.5311 | 0.6049 |
+| **`hybrid_ft`** | 0.6229 | 0.6850 | 0.9407 | 0.5242 | 0.5928 |
+| `hybrid_ft_rerank` | 0.5586 | 0.6260 | 0.8871 (top 30) | 0.5007 | 0.5657 |
 
 ## Dev candidate recall
 

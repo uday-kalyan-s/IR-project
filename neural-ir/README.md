@@ -1,5 +1,7 @@
 # Scientific Claim Source Retrieval: Neural Pipeline (CheckThat! 2025 Task 4b)
 
+[Back to the project submission and methods](../README.md) · [Combined results](../runs/results.md)
+
 ## 1. Introduction
 
 Given a tweet that refers to a scientific paper without a link, this system returns the five most likely papers (`cord_uid`) from the 7,718-paper CORD-19 collection. The final system combines BM25 with a fine-tuned E5 dense retriever using reciprocal rank fusion. It reaches **0.6850 dev MRR@5** and **0.5928 test MRR@5**. All models are open-source, and no LLM API is used.
@@ -32,7 +34,7 @@ Selection rule: the final system is the one with the highest dev MRR@5. That is 
 
 ## 3. Results
 
-Dev results come from the 1,400 dev tweets. Test results come from the 1,446 test tweets and were scored once with the official scorer (`evaluate_4b.py`).
+Dev results use 1,400 tweets. The local scorer (`evaluate_4b.py`) applies the Task 4b reciprocal-rank metric to the 1,446 test predictions.
 
 | System | Dev MRR@1 | Dev MRR@5 | Dev Recall@100 | Test MRR@1 | Test MRR@5 |
 |---|---:|---:|---:|---:|---:|
@@ -65,7 +67,7 @@ The reranker reduced dev MRR@5 by 0.059. A likely cause is a training mismatch: 
 
 ## 5. How to run
 
-Use Python 3.10 or newer. Dense training and the reranker need a GPU (we used a Kaggle T4). Zero-shot and BM25 runs work on CPU.
+Run the commands from `neural-ir/` using Python 3.10 or newer. The saved training runs used a Kaggle T4. Zero-shot and BM25 runs work on CPU.
 
 ### Setup
 
@@ -81,7 +83,7 @@ Copy these five files from the course data into `data/`:
 - `subtask4b_query_tweets_test.tsv`
 - `subtask4b_query_tweets_test_gold.tsv` (only for the final scoring step)
 
-Trained weights are gitignored. Download `dense-ft` and `cross-ft` from `<link to model folder>` and place them in `models/`. To train them yourself, follow the training steps below.
+Run the training commands below to recreate `models/dense-ft` and `models/cross-ft`. The repository includes frozen predictions and metrics for this E5 pipeline. Its trained checkpoints are local training outputs.
 
 ### Sanity check
 
