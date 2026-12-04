@@ -35,11 +35,11 @@ The authors did not release code. [ir_project/deep_retrieval.py](../ir_project/d
 
 Reported MRR@5 for the published system: 0.7646 dev (1st), 0.6643 test (3rd of 31).
 
-| Part | Paper | `paper` profile | `small` profile |
-|---|---|---|---|
-| Lexical | BM25, lowercased, punctuation and hashtags removed, BPE subwords, top 30 | Same; BPE vocabulary is GPT-2's because the paper does not name one | New runs strip the hashtag symbol and keep the word. The checked-in run used whole-hashtag removal. |
-| Dense model | INF-Retriever-v1 (7B), LoRA fine-tuned on train, top 100 | Same, Appendix B hyperparameters, two epochs, single GPU | INF-Retriever-v1-1.5B, no fine-tuning |
-| Checkpoint choice | Best dev Precision@100, which was epoch 2 | Fixed at epoch 2, so dev is never used for training choices | — |
-| Training hardware | 2 A100s with DDP, batch 4 per device | One GPU, batch 4 | — |
-| Max input length | 8,192 tokens | 8,192 | 1,024 |
-| Reranker | bge-reranker-v2-gemma on the union of the two candidate sets | Same, model-card prompt, 1,024 tokens | bge-reranker-v2-m3 |
+| Part | Paper | `small` profile |
+|---|---|---|
+| Lexical | BM25, lowercased, punctuation and hashtags removed, BPE subwords, top 30 | Same, but new runs strip the hashtag symbol and keep the word. The checked-in run used whole-hashtag removal. |
+| Dense model | INF-Retriever-v1 (7B), LoRA fine-tuned on train, top 100 | INF-Retriever-v1-1.5B, no fine-tuning |
+| Checkpoint choice | Best dev Precision@100, which was epoch 2 | Not applicable: training-free, uses the released checkpoint |
+| Training hardware | 2 A100s with DDP, batch 4 per device | Not applicable: training-free |
+| Max input length | 8,192 tokens | 1,024 |
+| Reranker | bge-reranker-v2-gemma on the union of the two candidate sets | bge-reranker-v2-m3 |
