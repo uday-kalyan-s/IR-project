@@ -20,6 +20,37 @@ post IDs and five distinct predictions per tweet. Prediction and selection
 hashes were verified after download, and all 11 dev scores were independently
 recomputed from the saved rankings, agreeing within floating-point tolerance.
 
+## Runtime and inference
+
+| Stage | Workload | Duration |
+|---|---|---:|
+| Successful full experiment | Setup + training + dev selection + test prediction | 51.3 min measured |
+| E5 training | 12,853 tweets, 1,607 steps | 12.4 min measured |
+| Paper embedding pass | 7,718 papers | ~162 sec observed |
+| Test query embedding pass | 1,446 tweets | ~4.6 sec observed |
+| BGE dev reranking at depth 40 | 1,400 tweets | ~18.9 min estimated |
+| BGE selected test reranking at depth 20 | 1,446 tweets | ~9.7 min estimated |
+| Full test prediction stage | Model reloads, embeddings, retrieval, reranking, output | ~12.6 min observed |
+
+The depth-20 BGE estimate uses four 320-tweet intervals (1,280 tweets):
+514.85 seconds total, averaging **0.402 sec/tweet** or **2.49 tweets/sec**.
+This is batch-amortized throughput with BGE batch size 8 and up to 512 tokens;
+it is not an interactive single-query latency benchmark. It excludes collection
+encoding, E5 query encoding, retrieval, and model-loading overhead. Collection
+embeddings are rebuilt once per prediction stage in the current script.
+
+The original successful run's event timestamps provide these measurements;
+no additional GPU inference, training, or gold scoring was performed.
+[Raw milestone timings and intervals](timing.json).
+
+To regenerate the summary from the privately downloaded Kaggle event log:
+
+```bash
+python remote_training/summarize_timing.py \
+  --log kaggle-output/version-3/ir-e5-budget-training.log \
+  --run-dir runs/e5_bge_budget
+```
+
 ## Figures
 
 The dev/test comparison uses the final frozen system only. Other figures concern

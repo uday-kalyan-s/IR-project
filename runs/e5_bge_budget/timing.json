@@ -1,0 +1,113 @@
+{
+  "hardware": "One Tesla T4",
+  "basis": "Existing successful Kaggle run; no additional inference or test scoring",
+  "full_run_seconds": 3076.593773272,
+  "training_seconds": 746.436994704,
+  "encoding_passes": {
+    "pretrained_papers": {
+      "batches": 483,
+      "start_seconds": 90.734482443,
+      "end_seconds": 243.142260701,
+      "elapsed_seconds": 152.407778258
+    },
+    "dev_queries_pretrained": {
+      "batches": 88,
+      "start_seconds": 243.346026431,
+      "end_seconds": 248.210831139,
+      "elapsed_seconds": 4.86480470799998
+    },
+    "trained_papers_dev": {
+      "batches": 483,
+      "start_seconds": 997.035626872,
+      "end_seconds": 1159.555015187,
+      "elapsed_seconds": 162.51938831500001
+    },
+    "dev_queries_trained": {
+      "batches": 88,
+      "start_seconds": 1159.755960736,
+      "end_seconds": 1164.820608209,
+      "elapsed_seconds": 5.06464747300015
+    },
+    "trained_papers_test": {
+      "batches": 483,
+      "start_seconds": 2318.371958718,
+      "end_seconds": 2480.421509652,
+      "elapsed_seconds": 162.0495509340003
+    },
+    "test_queries_trained": {
+      "batches": 91,
+      "start_seconds": 2480.628319339,
+      "end_seconds": 2485.254791015,
+      "elapsed_seconds": 4.626471676000165
+    }
+  },
+  "dev_reranking": {
+    "depth": 40,
+    "timed_queries": 1280,
+    "timed_seconds": 1036.3747438250002,
+    "seconds_per_query": 0.8096677686132814,
+    "queries_per_second": 1.2350744821085082,
+    "seconds_per_query_min": 0.8057277419843757,
+    "seconds_per_query_max": 0.8128990658531251,
+    "estimated_full_split_seconds": 1133.534876058594,
+    "intervals": [
+      {
+        "queries": 320,
+        "elapsed_seconds": 260.127701073
+      },
+      {
+        "queries": 320,
+        "elapsed_seconds": 258.6394582390001
+      },
+      {
+        "queries": 320,
+        "elapsed_seconds": 259.7747070779999
+      },
+      {
+        "queries": 320,
+        "elapsed_seconds": 257.8328774350002
+      }
+    ]
+  },
+  "test_reranking": {
+    "depth": 20,
+    "timed_queries": 1280,
+    "timed_seconds": 514.8499524629997,
+    "seconds_per_query": 0.4022265253617185,
+    "queries_per_second": 2.4861612473237797,
+    "seconds_per_query_min": 0.4017714378812499,
+    "seconds_per_query_max": 0.4027836500874997,
+    "estimated_full_split_seconds": 581.6195556730449,
+    "intervals": [
+      {
+        "queries": 320,
+        "elapsed_seconds": 128.56686012199998
+      },
+      {
+        "queries": 320,
+        "elapsed_seconds": 128.60684949400002
+      },
+      {
+        "queries": 320,
+        "elapsed_seconds": 128.8907680279999
+      },
+      {
+        "queries": 320,
+        "elapsed_seconds": 128.78547481899977
+      }
+    ]
+  },
+  "test_prediction_stage": {
+    "start_seconds": 2316.309009151,
+    "end_seconds": 3071.242946836,
+    "elapsed_seconds": 754.9339376850003
+  },
+  "notes": [
+    "Encoding and prediction-stage durations use logged event boundaries and are approximate.",
+    "Reranking estimates use repeated 320-query progress intervals, excluding the first chunk.",
+    "Per-query figures are amortized batch timings, not measured interactive request latency.",
+    "The full test stage includes model reloads, paper re-encoding, retrieval, reranking, and file writes.",
+    "Queue time and earlier failed runs are excluded."
+  ],
+  "source_log_sha256": "64e3e42c2e1612574888e6ea2ae5e5a81de6e862825a2ad0ef8109a82c3b0905"
+}
