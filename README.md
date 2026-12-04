@@ -8,11 +8,11 @@ This project ranks the five scientific papers most likely to be referenced by a 
 
 ## Methods
 
-- **Deep Retrieval** combines BPE BM25 and dense INF-Retriever candidates, then reranks them with a cross-encoder.
+- **Deep Retrieval** combines BPE BM25 and dense INF-Retriever candidates, then reranks them with a cross-encoder. [Details](methods/deep_retrieval.md)
 - **E5 neural pipeline** uses cosine retrieval and fine-tunes E5 on BM25 hard negatives. The selected hybrid uses reciprocal rank fusion (RRF).
 - **SPLADE** uses learned sparse vocabulary weights. The selected variant combines zero-shot SPLADE with metadata-aware BM25.
 - **Supervised pairwise reranking** learns from positive papers and hard negatives using field scores and lexical overlap, then blends its score with BM25.
-- **COIL** scores exact token matches with contextual embeddings and fuses the full contextual ranker with BM25.
+- **COIL** scores exact token matches with contextual embeddings and fuses the full contextual ranker with BM25. [Details](methods/coil.md)
 - **Field weighting** uses BM25F to weight the title and abstract separately. It also evaluates pseudo-relevance feedback.
 - **Latent semantic retrieval** compares TF-IDF, truncated SVD, and rank fusion. Shared BM25 remained the dev choice.
 - **Quantity and sentence evidence** compares sentence overlap and contextual quantity matches. Shared BM25 remained the dev choice.
@@ -83,6 +83,7 @@ python -m ir_project full --project coil --device cuda --output-dir reproduce_co
 
 | Path | Contents |
 |---|---|
+| [methods/](methods/) | Method write-ups with citations and architecture diagrams |
 | [ir_project/](ir_project/) | Shared CPU and optional neural workflow |
 | [neural-ir/](neural-ir/) | Independent E5 experiments, training scripts, and saved outputs |
 | [runs/](runs/) | Frozen configurations, per-variant predictions, and results |
