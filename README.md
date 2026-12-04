@@ -19,14 +19,14 @@ The successful run finished in **51.3 minutes** on one Tesla T4, including
 ## Methods
 
 - **Deep Retrieval** combines BPE BM25 and dense INF-Retriever candidates, then reranks them with a cross-encoder. [Details](methods/deep_retrieval.md)
-- **E5 neural pipeline** uses cosine retrieval and fine-tunes E5 on BM25 hard negatives. The selected hybrid uses reciprocal rank fusion (RRF).
+- **E5 neural pipeline** uses cosine retrieval and fine-tunes E5 on BM25 hard negatives. The selected hybrid uses reciprocal rank fusion (RRF). [Details](methods/e5_neural.md)
 - **E5 + BGE budget experiment** fine-tunes E5-base for one epoch with hard negatives and masks repeated-gold false negatives. Dev selects BM25/E5 fusion followed by BGE-M3 reranking at depth 20, blended equally with the initial ranks. [Details](methods/e5_bge.md)
-- **SPLADE** uses learned sparse vocabulary weights. The selected variant combines zero-shot SPLADE with metadata-aware BM25.
-- **Supervised pairwise reranking** learns from positive papers and hard negatives using field scores and lexical overlap, then blends its score with BM25.
+- **SPLADE** uses learned sparse vocabulary weights. The selected variant combines zero-shot SPLADE with metadata-aware BM25. [Details](methods/splade.md)
+- **Supervised pairwise reranking** learns from positive papers and hard negatives using field scores and lexical overlap, then blends its score with BM25. [Details](methods/pairwise_reranking.md)
 - **COIL** scores exact token matches with contextual embeddings and fuses the full contextual ranker with BM25. [Details](methods/coil.md)
-- **Field weighting** uses BM25F to weight the title and abstract separately. It also evaluates pseudo-relevance feedback.
-- **Latent semantic retrieval** compares TF-IDF, truncated SVD, and rank fusion. Shared BM25 remained the dev choice.
-- **Quantity and sentence evidence** compares sentence overlap and contextual quantity matches. Shared BM25 remained the dev choice.
+- **Field weighting** uses BM25F to weight the title and abstract separately. It also evaluates pseudo-relevance feedback. [Details](methods/field_weighting.md)
+- **Latent semantic retrieval** compares TF-IDF, truncated SVD, and rank fusion. Shared BM25 remained the dev choice. [Details](methods/latent_semantic.md)
+- **Quantity and sentence evidence** compares sentence overlap and contextual quantity matches. Shared BM25 remained the dev choice. [Details](methods/quantity_evidence.md)
 
 ## Results
 
