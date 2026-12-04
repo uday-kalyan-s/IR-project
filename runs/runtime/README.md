@@ -3,26 +3,26 @@
 The comparison below covers the method families in the main README, plus the
 CPU ablations. **Rows with different scopes and hardware are not a speed ranking.**
 Warm CPU timings measure online retrieval after setup. The current E5/BGE time
-includes rebuilding embeddings and loading models. Older neural logs contain
-only complete dev-stage durations; those rows are explicitly budget proxies.
+includes rebuilding embeddings and loading models. Older COIL, Deep Retrieval, and SPLADE logs contain only complete dev-stage
+durations; their estimates are budget proxies.
 
-| Method | Per tweet / batch average | 1,446 tweets | Basis and scope |
-|---|---:|---:|---|
-| Shared BM25 | 0.65 ms | 0.94 sec | CPU sample; warm indexes |
-| Older E5 pipeline: BM25 | 24.56 ms | 35.52 sec | CPU sample; warm indexes |
-| Field weighting: BM25F | 0.69 ms | 0.99 sec | CPU sample; warm indexes |
-| BM25F + feedback | 1.51 ms | 2.19 sec | CPU sample; warm indexes |
-| TF-IDF | 0.63 ms | 0.91 sec | CPU sample; warm indexes |
-| LSI-128 | 0.49 ms | 0.70 sec | CPU sample; warm indexes |
-| BM25 + LSI-128 | 1.24 ms | 1.79 sec | CPU sample; warm indexes |
-| Supervised pairwise reranking | 2.20 ms | 3.19 sec | CPU sample; warm indexes |
-| Sentence evidence | 3.69 ms | 5.34 sec | CPU sample; warm indexes |
-| Sentence + quantity evidence | 3.71 ms | 5.37 sec | CPU sample; warm indexes |
-| Older E5 dense / BM25 + E5 | ~120 ms averaged | ~2.9 min | T4 architecture proxy including corpus encoding; **not the older run measured** |
-| COIL + BM25 | ~57 ms averaged | ~83 sec | Whole dev-stage budget proxy; hardware unrecorded |
-| Deep Retrieval small | ~2.70 sec averaged | ~65.1 min | Whole dev-stage budget proxy; hardware unrecorded |
-| SPLADE zero-shot / lexical fusion | ~148 ms averaged | ~3.6 min | Whole zero-shot dev-stage budget proxy; hardware unrecorded |
-| Current E5 + BM25 + BGE | ~522 ms averaged | **~12.6 min** | T4 observed full prediction stage, including paper encoding |
+| Method | Per tweet / batch average | 1,446 tweets |
+|---|---:|---:|
+| Shared BM25 | 0.65 ms | 0.94 sec |
+| Older E5 pipeline: BM25 | 24.56 ms | 35.52 sec |
+| Field weighting: BM25F | 0.69 ms | 0.99 sec |
+| BM25F + feedback | 1.51 ms | 2.19 sec |
+| TF-IDF | 0.63 ms | 0.91 sec |
+| LSI-128 | 0.49 ms | 0.70 sec |
+| BM25 + LSI-128 | 1.24 ms | 1.79 sec |
+| Supervised pairwise reranking | 2.20 ms | 3.19 sec |
+| Sentence evidence | 3.69 ms | 5.34 sec |
+| Sentence + quantity evidence | 3.71 ms | 5.37 sec |
+| Older E5 dense / BM25 + E5 | ~120 ms averaged | ~2.9 min |
+| COIL + BM25 | ~57 ms averaged | ~83 sec |
+| Deep Retrieval small | ~2.70 sec averaged | ~65.1 min |
+| SPLADE zero-shot / lexical fusion | ~148 ms averaged | ~3.6 min |
+| Current E5 + BM25 + BGE | ~522 ms averaged | **~12.6 min** |
 
 ## CPU benchmark protocol
 
