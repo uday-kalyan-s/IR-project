@@ -1,0 +1,18 @@
+{
+  "system": "hybrid_zs",
+  "split": "dev",
+  "config": {
+    "dense_model": "intfloat/e5-base-v2",
+    "reranker": null,
+    "rrf_k": 60,
+    "rerank_depth": null,
+    "top_k": 100,
+    "seed": 42
+  },
+  "metrics": {
+    "MRR@1": 0.625,
+    "MRR@5": 0.6812619047619055,
+    "Recall@5": 0.7678571428571429,
+    "Recall@100": 0.9214285714285714
+  }
+}

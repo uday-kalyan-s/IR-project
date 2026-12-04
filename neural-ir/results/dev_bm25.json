@@ -1,0 +1,18 @@
+{
+  "system": "bm25",
+  "split": "dev",
+  "config": {
+    "dense_model": "C:\\Users\\saidh\\Downloads\\neural-ir\\models\\dense-ft",
+    "reranker": null,
+    "rrf_k": 60,
+    "rerank_depth": null,
+    "top_k": 100,
+    "seed": 42
+  },
+  "metrics": {
+    "MRR@1": 0.585,
+    "MRR@5": 0.6352976190476196,
+    "Recall@5": 0.7107142857142857,
+    "Recall@100": 0.8685714285714285
+  }
+}

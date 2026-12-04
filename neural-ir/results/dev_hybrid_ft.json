@@ -1,0 +1,18 @@
+{
+  "system": "hybrid_ft",
+  "split": "dev",
+  "config": {
+    "dense_model": "/kaggle/working/neural-ir/models/dense-ft",
+    "reranker": null,
+    "rrf_k": 60,
+    "rerank_depth": null,
+    "top_k": 100,
+    "seed": 42
+  },
+  "metrics": {
+    "MRR@1": 0.6228571428571429,
+    "MRR@5": 0.6849761904761912,
+    "Recall@5": 0.7771428571428571,
+    "Recall@100": 0.9407142857142857
+  }
+}
