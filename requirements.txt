@@ -1,2 +1,7 @@
 numpy>=1.26,<3
 pandas>=2.2,<4
+# Neural experiments (COIL, SPLADE, quantity evidence, Deep Retrieval).
+sentence-transformers>=5.1,<6
+tokenizers>=0.20
+# Only the Deep Retrieval paper profile fine-tunes with LoRA.
+peft>=0.13

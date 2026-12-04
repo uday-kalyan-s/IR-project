@@ -225,7 +225,7 @@ def _load_splade(device, checkpoint: Path | None = None):
     try:
         from transformers import AutoModelForMaskedLM, AutoTokenizer
     except ImportError as error:
-        raise RuntimeError("SPLADE requires requirements-neural.txt and PyTorch.") from error
+        raise RuntimeError("SPLADE requires requirements.txt and PyTorch.") from error
 
     source = MODEL_NAME if checkpoint is None else str(checkpoint)
     options = {"revision": MODEL_REVISION} if checkpoint is None else {"local_files_only": True}
@@ -489,7 +489,7 @@ def run(
             import torch
             from packaging.version import Version
         except ImportError as error:
-            raise RuntimeError("SPLADE requires requirements-neural.txt and PyTorch.") from error
+            raise RuntimeError("SPLADE requires requirements.txt and PyTorch.") from error
 
         if Version(torch.__version__) < Version("2.6"):
             raise RuntimeError(

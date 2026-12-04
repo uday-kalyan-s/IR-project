@@ -5,7 +5,7 @@ The restore script downloads the trained model and tokenizer from the pinned pub
 From the repository root, install a CUDA-enabled PyTorch build version 2.6 or newer for the GPU command below. Use the original course files in `data/` or fetch them with the following commands.
 
 ```bash
-python -m pip install -r requirements-neural.txt
+python -m pip install -r requirements.txt
 python fetch_data.py dev --data-dir data
 python fetch_data.py test --data-dir data
 python runs/splade_ft/reproduction/restore.py

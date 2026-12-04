@@ -1,4 +1,0 @@
--r requirements-neural.txt
-tokenizers>=0.20
-# Only the paper profile fine-tunes with LoRA.
-peft>=0.13

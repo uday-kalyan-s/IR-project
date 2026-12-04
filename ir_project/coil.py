@@ -185,7 +185,7 @@ def run(
         import torch
         from transformers import AutoTokenizer
     except ImportError as error:
-        raise RuntimeError("COIL requires requirements-neural.txt to be installed.") from error
+        raise RuntimeError("COIL requires requirements.txt to be installed.") from error
 
     target = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     print(f"COIL running on {target} with checkpoint {checkpoint_dir()}", flush=True)

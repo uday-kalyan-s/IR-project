@@ -65,14 +65,13 @@ Use a fresh output directory for new runs. Add `--skip-download --data-dir data`
 
 ### Optional neural experiments
 
-- **Quantity evidence with neural retrieval** uses E5-small for candidate retrieval and MiniLM for reranking. Install `requirements-neural.txt` and run `python -m ir_project full --project quantity-evidence --profile neural --device cuda --output-dir reproduce_quantity_neural`.
+- **Quantity evidence with neural retrieval** uses E5-small for candidate retrieval and MiniLM for reranking. Run `python -m ir_project full --project quantity-evidence --profile neural --device cuda --output-dir reproduce_quantity_neural`.
 - **COIL** uses the authors' model class and an MS MARCO checkpoint. Set up the model with the commands below. [COIL implementation](https://github.com/luyug/COIL) · [Saved COIL report](runs/coil_runs/results.md)
-- **Deep Retrieval** needs `requirements-deep.txt`. Run `python -m ir_project full --project deep-retrieval --device cuda --batch-size 8 --output-dir reproduce_deep_small`. The saved `small` run is the lightweight reimplementation. The optional `paper` profile uses a 7B retriever with LoRA and a larger reranker. [Profile differences](external/DeepRetrieval/NOTES.md)
-- **SPLADE** needs `requirements-neural.txt` and PyTorch 2.6 or newer. Use the public Hugging Face checkpoint to replay the frozen run. A fresh dev run can train it again with `python -m ir_project dev --project learned-sparse --data-dir data --device cuda --batch-size 16 --output-dir reproduce_splade`. [Checkpoint and replay instructions](runs/splade_ft/reproduction/README.md)
+- **Deep Retrieval**: run `python -m ir_project full --project deep-retrieval --device cuda --batch-size 8 --output-dir reproduce_deep_small`. The saved `small` run is the lightweight reimplementation. The optional `paper` profile uses a 7B retriever with LoRA and a larger reranker. [Profile differences](external/DeepRetrieval/NOTES.md)
+- **SPLADE** needs PyTorch 2.6 or newer. Use the public Hugging Face checkpoint to replay the frozen run. A fresh dev run can train it again with `python -m ir_project dev --project learned-sparse --data-dir data --device cuda --batch-size 16 --output-dir reproduce_splade`. [Checkpoint and replay instructions](runs/splade_ft/reproduction/README.md)
 - **E5 neural pipeline** runs from `neural-ir/` with its own requirements, model training, and scoring commands. [Neural pipeline instructions](neural-ir/README.md)
 
 ```bash
-python -m pip install -r requirements-neural.txt
 git clone https://github.com/luyug/COIL.git external/COIL/repo
 git -C external/COIL/repo checkout 6d15679f9ddb8f29c814d19e674333511c45feb3
 python fetch_coil.py
