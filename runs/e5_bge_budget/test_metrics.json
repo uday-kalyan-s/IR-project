@@ -1,0 +1,13 @@
+{
+  "queries": 1446,
+  "selected_method": "hybrid_trained_rerank_d20_w0.5",
+  "mrr_at_1": 0.5477,
+  "mrr_at_5": 0.612,
+  "mrr_at_10": 0.612,
+  "reported_decimal_places": 4,
+  "scored_at_utc": "2026-12-04T13:20:23.967715+00:00",
+  "gold_sha256": "11d778fabff87339260c1d4a7a087186b3932b2529276c326c2faf6aac787757",
+  "predictions_sha256": "9ad557327220a997e8732c4ead4b2c3d0686f5a7addd5da7fab11ec2614252f0",
+  "selection_sha256": "72281faa89867070cbefe2f575bdfe82a65c212de6afd0fc152cd6f5477a46ff",
+  "scorer": "evaluate_4b.py --gold data/subtask4b_query_tweets_test_gold.tsv --pred runs/e5_bge_budget/test_predictions.tsv"
+}

@@ -1,6 +1,11 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv-kaggle/
+/.kaggle-remote/
+/kaggle-output/
+kaggle.json
+access_token
 .ipynb_checkpoints/
 /data/
 /external/COIL/repo/

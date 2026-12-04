@@ -1,0 +1,9 @@
+{
+  "fetch_data.py": "b01b66831770658e346e361868146f4396718d1db4ad839e2f37bf683ae41a23",
+  "ir_project/__init__.py": "5a538450166d2ff54692320691912e1c7c7a43eeca125f591dd12588cde05c33",
+  "ir_project/data.py": "5d994389044d56fc82a79bf84b622ee5860b76e914c60cdf38793f44cb9c634c",
+  "ir_project/retrieval.py": "3da7af85b30222faddbd79b55701426ac3a1c2d83bf500ee8f52ab4f7998c17f",
+  "ir_project/metrics.py": "8339fc923a5a92911bef083bdd84c334a69643936a4883c0fad4b256737b351e",
+  "remote_training/train.py": "d16ff43a57c156beb1c28e65f1a4dd2cd4466c8bc25b1e7f4ebdb90e9e33c463",
+  "remote_training/experiment.json": "0687e9400966e2107798eec4bb11bd833c0221661a44e5e8437ede554ad5c368"
+}

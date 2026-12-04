@@ -1,0 +1,7 @@
+{
+  "queries": 1446,
+  "selected_method": "hybrid_trained_rerank_d20_w0.5",
+  "selection_sha256": "72281faa89867070cbefe2f575bdfe82a65c212de6afd0fc152cd6f5477a46ff",
+  "test_queries_sha256": "0554971298e996f3bba25d9b681cb9510dcf90bde5129eed08e58774a058a047",
+  "predictions_sha256": "9ad557327220a997e8732c4ead4b2c3d0686f5a7addd5da7fab11ec2614252f0"
+}

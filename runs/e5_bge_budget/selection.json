@@ -1,0 +1,94 @@
+{
+  "method": "hybrid_trained_rerank_d20_w0.5",
+  "dev_metrics": {
+    "bm25": {
+      "queries": 1400,
+      "mrr_at_1": 0.5871428571428572,
+      "mrr_at_5": 0.6350357142857143
+    },
+    "dense_zero_shot": {
+      "queries": 1400,
+      "mrr_at_1": 0.5442857142857143,
+      "mrr_at_5": 0.6028928571428571
+    },
+    "hybrid_zero_shot": {
+      "queries": 1400,
+      "mrr_at_1": 0.605,
+      "mrr_at_5": 0.6638690476190476
+    },
+    "dense_trained": {
+      "queries": 1400,
+      "mrr_at_1": 0.5907142857142857,
+      "mrr_at_5": 0.6531785714285715
+    },
+    "hybrid_trained": {
+      "queries": 1400,
+      "mrr_at_1": 0.635,
+      "mrr_at_5": 0.6925476190476191
+    },
+    "hybrid_trained_rerank_d10_w0.5": {
+      "queries": 1400,
+      "mrr_at_1": 0.6414285714285715,
+      "mrr_at_5": 0.7017976190476191
+    },
+    "hybrid_trained_rerank_d10_w1": {
+      "queries": 1400,
+      "mrr_at_1": 0.6414285714285715,
+      "mrr_at_5": 0.6972261904761905
+    },
+    "hybrid_trained_rerank_d20_w0.5": {
+      "queries": 1400,
+      "mrr_at_1": 0.645,
+      "mrr_at_5": 0.7030952380952381
+    },
+    "hybrid_trained_rerank_d20_w1": {
+      "queries": 1400,
+      "mrr_at_1": 0.6371428571428571,
+      "mrr_at_5": 0.6949047619047619
+    },
+    "hybrid_trained_rerank_d40_w0.5": {
+      "queries": 1400,
+      "mrr_at_1": 0.6414285714285715,
+      "mrr_at_5": 0.7006071428571429
+    },
+    "hybrid_trained_rerank_d40_w1": {
+      "queries": 1400,
+      "mrr_at_1": 0.635,
+      "mrr_at_5": 0.6916904761904762
+    }
+  },
+  "config": {
+    "dense_model": "intfloat/e5-base-v2",
+    "reranker": "BAAI/bge-reranker-v2-m3",
+    "max_length": 384,
+    "reranker_max_length": 512,
+    "reranker_fp16": true,
+    "batch_size": 8,
+    "inference_batch_size": 16,
+    "reranker_batch_size": 8,
+    "epochs": 1,
+    "learning_rate": 1e-05,
+    "train_minutes": 90,
+    "rerank_depth": 40,
+    "rerank_depths": [
+      10,
+      20,
+      40
+    ],
+    "rerank_weights": [
+      0.5,
+      1.0
+    ],
+    "rerank_best_only": true,
+    "rrf_k": 60,
+    "seed": 42,
+    "dense_revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+    "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "gpu": "Tesla T4"
+  },
+  "rerank_variant": {
+    "base": "hybrid_trained",
+    "depth": 20,
+    "weight": 0.5
+  }
+}

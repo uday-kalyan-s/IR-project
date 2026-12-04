@@ -4,12 +4,23 @@ This project ranks the five scientific papers most likely to be referenced by a 
 
 ## Submission
 
-**Deep Retrieval small** is the submission choice because it ranked first on dev. [Submission predictions](runs/deep_retrieval_small/test_predictions.tsv)
+**E5-base + BM25 + BGE** is the current dev-selected system, with **0.6450
+MRR@1** and **0.7031 MRR@5** on the 1,400 development tweets. Its
+[frozen test predictions](runs/e5_bge_budget/test_predictions.tsv) contain five
+distinct paper IDs for each of the 1,446 test tweets. Final scoring of these
+frozen predictions gives **0.5477 test MRR@1** and **0.6120 test MRR@5**.
+[Saved scorer output](runs/e5_bge_budget/test_score.txt)
+
+The successful run finished in **51.3 minutes** on one Tesla T4, including
+**12.4 minutes** of E5 training. These timings exclude earlier failed attempts.
+[Run report and artifacts](runs/e5_bge_budget/README.md) ·
+[Previously scored Deep Retrieval predictions](runs/deep_retrieval_small/test_predictions.tsv)
 
 ## Methods
 
 - **Deep Retrieval** combines BPE BM25 and dense INF-Retriever candidates, then reranks them with a cross-encoder. [Details](methods/deep_retrieval.md)
 - **E5 neural pipeline** uses cosine retrieval and fine-tunes E5 on BM25 hard negatives. The selected hybrid uses reciprocal rank fusion (RRF).
+- **E5 + BGE budget experiment** fine-tunes E5-base for one epoch with hard negatives and masks repeated-gold false negatives. Dev selects BM25/E5 fusion followed by BGE-M3 reranking at depth 20, blended equally with the initial ranks. [Settings and protocol](remote_training/README.md)
 - **SPLADE** uses learned sparse vocabulary weights. The selected variant combines zero-shot SPLADE with metadata-aware BM25.
 - **Supervised pairwise reranking** learns from positive papers and hard negatives using field scores and lexical overlap, then blends its score with BM25.
 - **COIL** scores exact token matches with contextual embeddings and fuses the full contextual ranker with BM25. [Details](methods/coil.md)
@@ -23,7 +34,8 @@ Sorted by descending dev MRR@5. The table highlights dev-selected variants, the 
 
 | Method | Variant | Dev MRR@5 | Test MRR@5 |
 |---|---|---:|---:|
-| Deep Retrieval small (submission) | `rerank` | 0.6981 | 0.5988 |
+| E5 + BM25 + BGE (current submission) | `hybrid_trained_rerank_d20_w0.5` | 0.7031 | 0.6120 |
+| Deep Retrieval small (previous scored submission) | `rerank` | 0.6981 | 0.5988 |
 | E5 neural pipeline | `hybrid_ft` | 0.6850 | 0.5928 |
 | SPLADE | `splade_meta_blend_0p6` | 0.6841 | 0.5829 |
 | E5 dense ablation (highest test score) | `dense_ft` | 0.6645 | 0.6049 |
@@ -36,6 +48,75 @@ Sorted by descending dev MRR@5. The table highlights dev-selected variants, the 
 
 MRR@5 averages the reciprocal rank of the correct paper across tweets, with zero assigned when it falls outside the top five. Models use the train split when supervised. The shared workflow breaks dev MRR@5 ties using dev MRR@1. [Full ablations, candidate recall, and runtimes](runs/results.md)
 
+### New E5-base + BM25 + BGE run
+
+The retriever starts from `intfloat/e5-base-v2` and trains for one epoch on all
+12,853 training tweets using one BM25 hard negative per tweet and in-batch
+negatives. Other documents sharing a query's gold paper are masked to prevent
+false negatives. Training uses batch size 8, maximum input length 384, AdamW at
+`1e-5`, 10% warmup followed by linear decay, FP16 model computation with an FP32
+contrastive loss, and seed 42. All **1,607 optimizer steps** completed.
+
+BM25 and E5 each retrieve 100 candidates. Their reciprocal rank fusion uses
+`k=60`. The strongest retrieval variant on dev supplies the first 40 candidates
+to the pretrained `BAAI/bge-reranker-v2-m3`, which runs in FP16 with a 512-token
+limit and batch size 8. Reusing these scores, dev compares reranking depths
+10, 20, and 40 and BGE rank weights 0.5 and 1.0. The selected variant reranks
+**20 candidates** and combines the retrieval and BGE reciprocal ranks with
+**equal weight**. The BGE model is used with released weights and is not
+fine-tuned in this run.
+
+| Variant | Dev MRR@1 | Dev MRR@5 |
+|---|---:|---:|
+| BM25 | 0.5871 | 0.6350 |
+| E5 pretrained | 0.5443 | 0.6029 |
+| BM25 + pretrained E5 | 0.6050 | 0.6639 |
+| E5 trained | 0.5907 | 0.6532 |
+| BM25 + trained E5 | 0.6350 | 0.6925 |
+| BGE depth 10, rank weight 0.5 | 0.6414 | 0.7018 |
+| BGE depth 10, rank weight 1.0 | 0.6414 | 0.6972 |
+| **BGE depth 20, rank weight 0.5 (selected)** | **0.6450** | **0.7031** |
+| BGE depth 20, rank weight 1.0 | 0.6371 | 0.6949 |
+| BGE depth 40, rank weight 0.5 | 0.6414 | 0.7006 |
+| BGE depth 40, rank weight 1.0 | 0.6350 | 0.6917 |
+
+The selected method improves dev MRR@5 by **0.0681** over BM25 and **0.0105**
+over BM25 + trained E5. It exceeds the previous best recorded dev result,
+Deep Retrieval small at 0.6981, by **0.0050**. In this run, keeping part of the
+retrieval ranking consistently outperforms pure BGE reranking at the same
+depth.
+
+| Frozen selected system | Dev MRR@1 | Dev MRR@5 | Test MRR@1 | Test MRR@5 |
+|---|---:|---:|---:|---:|
+| E5 + BM25 + BGE, depth 20, rank weight 0.5 | 0.6450 | 0.7031 | 0.5477 | 0.6120 |
+
+The frozen system was scored once after development finished. Its test MRR@5
+improves on the previously scored Deep Retrieval small submission (0.5988) by
+**0.0132**. The other variants in the new experiment were evaluated on dev only.
+[Final test metrics and artifact hashes](runs/e5_bge_budget/test_metrics.json)
+
+Training and hard-negative mining use train labels only. Model selection,
+reranking depth, and blend weight use dev only. Open weights run directly on
+Kaggle, with no LLM inference APIs. Test predictions were generated only after
+the dev choice was frozen. All 11 saved dev scores were independently
+recomputed, and the selected configuration and test prediction hashes were
+verified after download and again before final scoring. Test gold was downloaded
+only for that final scoring step; no model or ranking settings were changed
+after seeing the test score. [Frozen selection](runs/e5_bge_budget/selection.json) ·
+[Training record](runs/e5_bge_budget/training.json) ·
+[Runtime record](runs/e5_bge_budget/job_status.json)
+
+### Plots
+
+![Development ablations for the completed E5 and BGE experiment](runs/e5_bge_budget/plots/dev_ablations.png)
+
+![Development MRR@5 by BGE reranking depth and rank weight](runs/e5_bge_budget/plots/reranking_grid.png)
+
+[Training loss](runs/e5_bge_budget/plots/training_loss.png) ·
+[Correct-paper rank distribution on dev](runs/e5_bge_budget/plots/dev_rank_distribution.png) ·
+[Selected system on dev and test](runs/e5_bge_budget/plots/selected_dev_test.png) ·
+[All PNG/PDF figures and CSV data](runs/e5_bge_budget/plots/)
+
 <!-- BENCHMARK_RESULTS_START -->
 <!-- BENCHMARK_RESULTS_END -->
 
@@ -43,15 +124,44 @@ MRR@5 averages the reciprocal rank of the correct paper across tweets, with zero
 
 Start from the repository root with Python 3.10 or newer. The course files can be placed in `data/`. The shared workflow can also download them by stage. [Dataset and scorer](https://gitlab.com/checkthat_lab/clef2025-checkthat-lab/-/tree/main/task4/subtask_4b)
 
-### Score the submitted predictions
+### Reproduce the new Kaggle experiment
+
+From the VS Code terminal, with Kaggle authentication configured:
+
+```bash
+uv venv --python 3.11 .venv-kaggle
+uv pip install --python .venv-kaggle/bin/python 'kaggle==2.2.5' six
+python tools/kaggle_remote.py push --config remote_training/hybrid_bge.json
+python tools/kaggle_remote.py logs --follow
+python tools/kaggle_remote.py outputs --output kaggle-output/reproduction
+```
+
+The launcher submits the local source to a private Kaggle GPU job. It has a
+90-minute training cutoff, a 3h45m process deadline, and a four-hour Kaggle
+execution limit; the recorded successful run completed well before all three.
+Run durations vary with hardware and download speed. Exact upstream model
+revisions and software versions are recorded in
+[config.json](runs/e5_bge_budget/config.json) and
+[environment.txt](runs/e5_bge_budget/environment.txt).
+[Authentication, job monitoring, checkpoint download, and full protocol](remote_training/README.md)
+
+### Final scoring of the frozen predictions
+
+The following separate final scoring step was run once on the frozen E5 + BGE
+predictions. Its output is archived in
+[test_score.txt](runs/e5_bge_budget/test_score.txt). These commands are provided
+for independent reproduction; test scores must not be used for further tuning.
 
 ```bash
 python -m pip install -r requirements.txt
 python fetch_data.py score --data-dir data
-python evaluate_4b.py --gold data/subtask4b_query_tweets_test_gold.tsv --run-dir runs/deep_retrieval_small
+python evaluate_4b.py --gold data/subtask4b_query_tweets_test_gold.tsv --pred runs/e5_bge_budget/test_predictions.tsv
 ```
 
-`runs/test_predictions.tsv` belongs to the four-project CPU run. The submission link above points to the dev-selected system across all archived runs.
+`runs/test_predictions.tsv` belongs to the older four-project CPU run. The
+current dev-selected predictions are in `runs/e5_bge_budget/test_predictions.tsv`;
+the previously scored Deep Retrieval predictions remain in
+`runs/deep_retrieval_small/test_predictions.tsv`.
 
 ### Run the shared workflow
 
@@ -79,6 +189,12 @@ python -m ir_project full --project coil --device cuda --output-dir reproduce_co
 ```
 
 ## Repository layout
+
+To submit an E5-base + BM25 + BGE experiment from VS Code to a private Kaggle GPU
+job, see [remote training setup](remote_training/README.md). E5 trains on train
+only; dev selects retrieval, reranking depth, and rank blending. The launcher
+includes live logs and output download with a four-hour run limit. The completed
+run's dev results and plots are archived in [runs/e5_bge_budget/](runs/e5_bge_budget/).
 
 | Path | Contents |
 |---|---|

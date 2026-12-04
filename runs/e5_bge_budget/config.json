@@ -1,0 +1,29 @@
+{
+  "dense_model": "intfloat/e5-base-v2",
+  "reranker": "BAAI/bge-reranker-v2-m3",
+  "max_length": 384,
+  "reranker_max_length": 512,
+  "reranker_fp16": true,
+  "batch_size": 8,
+  "inference_batch_size": 16,
+  "reranker_batch_size": 8,
+  "epochs": 1,
+  "learning_rate": 1e-05,
+  "train_minutes": 90,
+  "rerank_depth": 40,
+  "rerank_depths": [
+    10,
+    20,
+    40
+  ],
+  "rerank_weights": [
+    0.5,
+    1.0
+  ],
+  "rerank_best_only": true,
+  "rrf_k": 60,
+  "seed": 42,
+  "dense_revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+  "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+  "gpu": "Tesla T4"
+}
