@@ -7,3 +7,6 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+# fresh outputs; the frozen run lives in ../runs/e5_neural/
+predictions/
+results/

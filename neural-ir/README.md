@@ -1,6 +1,6 @@
 # Scientific Claim Source Retrieval: Neural Pipeline (CheckThat! 2025 Task 4b)
 
-[Back to the project submission and methods](../README.md) · [Combined results](../runs/results.md)
+[Back to the project submission and methods](../README.md) · [Combined results](../runs/results.md) · [Frozen E5 run](../runs/e5_neural/results.md)
 
 ## 1. Introduction
 
@@ -34,7 +34,7 @@ Selection rule: the final system is the one with the highest dev MRR@5. That is 
 
 ## Evaluation
 
-The E5 pipeline selected `hybrid_ft` on dev. [Project results](../README.md#results) ? [Full ablation report](../runs/results.md#e5-neural-pipeline)
+The E5 pipeline selected `hybrid_ft` on dev. [Project results](../README.md#results) · [Full ablation report](../runs/results.md#e5_neural)
 
 ## How to run
 
@@ -54,7 +54,7 @@ Copy these five files from the course data into `data/`:
 - `subtask4b_query_tweets_test.tsv`
 - `subtask4b_query_tweets_test_gold.tsv` (only for the final scoring step)
 
-Run the training commands below to recreate `models/dense-ft` and `models/cross-ft`. The repository includes frozen predictions and metrics for this E5 pipeline. Its trained checkpoints are local training outputs.
+Run the training commands below to recreate `models/dense-ft` and `models/cross-ft`. The frozen predictions and metrics for this E5 pipeline are in [runs/e5_neural/](../runs/e5_neural/). Its trained checkpoints are local training outputs.
 
 ### Sanity check
 
@@ -95,6 +95,8 @@ python evaluate_4b.py --gold data/subtask4b_query_tweets_test_gold.tsv --pred pr
 For the ablation test scores, run the same commands with `bm25`, `dense_zs`, `hybrid_zs`, `dense_ft`, and `hybrid_ft_rerank`, then score each file with `evaluate_4b.py`.
 
 ### Output files
+
+New runs write to `predictions/` and `results/` inside `neural-ir/`, so they never overwrite the frozen copy in [runs/e5_neural/](../runs/e5_neural/), which has the same layout.
 
 - `results/dev_<system>.json`: dev metrics and configuration for each system
 - `predictions/dev_<system>.tsv`, `predictions/test_<system>.tsv`: top-5 predictions
