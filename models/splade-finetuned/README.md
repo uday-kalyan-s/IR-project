@@ -2,7 +2,7 @@
 
 The checkpoint is public on Hugging Face. [Model page](https://huggingface.co/balasiva2006/checkthat-splade-finetuned) · [Verified revision](https://huggingface.co/balasiva2006/checkthat-splade-finetuned/tree/09e192ff77b989c66a770254a3bbe9ff5bc90a3f)
 
-This is the checkpoint from the [SPLADE fusion and fine-tuning experiment](../../runs/splade_ft/results.md). The project fine-tuned NAVER's SPLADE++ model for two epochs on 12,853 CheckThat! 2025 Task 4b training tweets, using hard negatives and FLOPS regularization. The fine-tuned score-blend variant scored 0.5926 test MRR@5. The zero-shot blend selected on dev scored 0.5829 on test. [Base checkpoint and attribution](https://huggingface.co/naver/splade-cocondenser-ensembledistil/tree/49cf4c7b0db5b870a401ddf5e2669993ef3699c7) · [SPLADE++ paper](https://arxiv.org/abs/2205.04733)
+This is the checkpoint from the [SPLADE fusion and fine-tuning experiment](../../runs/splade_ft/results.md). The project fine-tuned NAVER's SPLADE++ model for two epochs on 12,853 CheckThat! 2025 Task 4b training tweets, using hard negatives and FLOPS regularization. [Base checkpoint and attribution](https://huggingface.co/naver/splade-cocondenser-ensembledistil/tree/49cf4c7b0db5b870a401ddf5e2669993ef3699c7) · [SPLADE++ paper](https://arxiv.org/abs/2205.04733)
 
 - [checkpoint/](checkpoint/) contains the trained SafeTensors weights, model configuration, tokenizer, and the Hugging Face model card. The existing GitHub copy uses Git LFS.
 - [reproduction/](reproduction/) contains the cached hard-negative paper indices used to identify this checkpoint when restoring the frozen run.

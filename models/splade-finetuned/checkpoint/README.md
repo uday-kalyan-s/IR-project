@@ -16,12 +16,6 @@ This checkpoint adapts NAVER SPLADE++ to scientific paper retrieval from tweets 
 
 ## Evaluation
 
-| Variant | Dev MRR@5 | Test MRR@5 |
-|---|---:|---:|
-| Fine-tuned SPLADE | 0.4645 | 0.4191 |
-| Fine-tuned SPLADE blended with BM25 | 0.6633 | 0.5926 |
-| Zero-shot SPLADE blend selected on dev | 0.6841 | 0.5829 |
-
-The fine-tuned blend combines per-query normalized scores from fine-tuned SPLADE (weight 0.6) and metadata-aware BM25 (weight 0.4). The checkpoint provides the SPLADE component. The project code provides tweet cleaning, sparse pooling, retrieval, and score fusion. [Project reproduction instructions](https://github.com/uday-kalyan-s/IR-project/tree/coil/models/splade-finetuned) · [Full results](https://github.com/uday-kalyan-s/IR-project/blob/coil/runs/splade_ft/results.md)
+The fine-tuned blend combines per-query normalized scores from fine-tuned SPLADE (weight 0.6) and metadata-aware BM25 (weight 0.4). The checkpoint provides the SPLADE component. The project code provides tweet cleaning, sparse pooling, retrieval, and score fusion. [Project reproduction instructions](https://github.com/uday-kalyan-s/IR-project/tree/main/models/splade-finetuned) · [Project results](https://github.com/uday-kalyan-s/IR-project#results)
 
 The modified weights are provided under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), the license listed for the NAVER base model.

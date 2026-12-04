@@ -4,7 +4,7 @@
 
 ## 1. Introduction
 
-Given a tweet that refers to a scientific paper without a link, this system returns the five most likely papers (`cord_uid`) from the 7,718-paper CORD-19 collection. The final system combines BM25 with a fine-tuned E5 dense retriever using reciprocal rank fusion. It reaches **0.6850 dev MRR@5** and **0.5928 test MRR@5**. All models are open-source, and no LLM API is used.
+Given a tweet that refers to a scientific paper without a link, this system returns the five most likely papers (`cord_uid`) from the 7,718-paper CORD-19 collection. The final system combines BM25 with a fine-tuned E5 dense retriever using reciprocal rank fusion. All models are open-source, and no LLM API is used.
 
 ## 2. Method
 
@@ -32,40 +32,11 @@ The systems evaluated are:
 
 Selection rule: the final system is the one with the highest dev MRR@5. That is `hybrid_ft`.
 
-## 3. Results
+## Evaluation
 
-Dev results use 1,400 tweets. The local scorer (`evaluate_4b.py`) applies the Task 4b reciprocal-rank metric to the 1,446 test predictions.
+The E5 pipeline selected `hybrid_ft` on dev. [Project results](../README.md#results) ? [Full ablation report](../runs/results.md#e5-neural-pipeline)
 
-| System | Dev MRR@1 | Dev MRR@5 | Dev Recall@100 | Test MRR@1 | Test MRR@5 |
-|---|---:|---:|---:|---:|---:|
-| `bm25` | 0.5850 | 0.6353 | 0.8686 | 0.4585 | 0.5136 |
-| `dense_zs` | 0.5800 | 0.6375 | 0.9107 | 0.4454 | 0.5186 |
-| `hybrid_zs` | 0.6250 | 0.6813 | 0.9214 | 0.4889 | 0.5601 |
-| `dense_ft` | 0.6079 | 0.6645 | 0.9421 | 0.5311 | 0.6049 |
-| **`hybrid_ft` (final)** | **0.6229** | **0.6850** | **0.9407** | **0.5242** | **0.5928** |
-| `hybrid_ft_rerank` | 0.5586 | 0.6260 | 0.8871* | 0.5007 | 0.5657 |
-
-\* `hybrid_ft_rerank` reranks only the top 30 candidates, so its recall is at depth 30 and is not directly comparable to the depth-100 values.
-
-What each component adds on dev MRR@5:
-
-- BM25 to zero-shot dense: +0.002
-- BM25 to hybrid (zero-shot): +0.046
-- Fine-tuning the dense model (zero-shot to fine-tuned): +0.027
-- Hybrid zero-shot to hybrid fine-tuned (final): +0.004
-- Adding the cross-encoder reranker to the final system: -0.059
-
-The test `dense_ft` system scores higher than the final system on test (0.6049 vs 0.5928). It was not chosen because the choice was made on dev. Its numbers are reported as an ablation.
-
-## 4. Discussion
-
-The project uses several topics from the course. BM25 is an inverted-index ranking function built on term frequency, inverse document frequency, and length normalization. Dense retrieval represents tweets and papers as vectors and ranks by cosine similarity. Reciprocal rank fusion combines two rankings without needing comparable scores. Contrastive fine-tuning with hard negatives adapts the embedding model to this domain. Cross-encoder reranking scores each tweet-paper pair jointly.
-
-Hybrid retrieval gave the largest gain over the baseline, and fine-tuning helped most for the dense model on test. Fine-tuning the dense model improved candidate recall at depth 100 from 0.9214 to 0.9407 on dev.
-
-The reranker reduced dev MRR@5 by 0.059. A likely cause is a training mismatch: the reranker was trained on BM25 hard negatives, but at inference it reorders candidates from the hybrid system. The hybrid system's candidates are different, so the reranker sees a distribution it was not trained on. Training the reranker on hybrid candidates, using more epochs and more negatives per query, would be the first thing to test next. The reranker is reported as a negative result, not used as the final system.
-
-## 5. How to run
+## How to run
 
 Run the commands from `neural-ir/` using Python 3.10 or newer. The saved training runs used a Kaggle T4. Zero-shot and BM25 runs work on CPU.
 
@@ -137,5 +108,4 @@ The runs used Python 3.13, `sentence-transformers` 3.x, `transformers`, `acceler
 ### Reproduction notes
 
 - Seed: 42 for Python, NumPy, and PyTorch.
-- BM25 dev MRR@5 is 0.6353, close to the 0.635 reported by the group's BM25 baseline. Small differences come from the tokenizer.
 - Results on a different GPU may differ slightly because of floating-point nondeterminism.
