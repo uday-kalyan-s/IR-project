@@ -216,6 +216,27 @@ only by the separate final scoring command.
 
 Start from the repository root with Python 3.10 or newer. The course files can be placed in `data/`. The shared workflow can also download them by stage. [Dataset and scorer](https://gitlab.com/checkthat_lab/clef2025-checkthat-lab/-/tree/main/task4/subtask_4b)
 
+### One-command reproduction
+
+[reproduce.sh](reproduce.sh) fetches the data if it is missing, reruns or rescores each experiment, and checks every MRR@1 and MRR@5 against the tables above. It prints one row per variant, then `N/N rows match the README`. It exits with a nonzero status if any score differs.
+
+```bash
+./reproduce.sh            # rescore all archived predictions (CPU, under a minute)
+./reproduce.sh cpu        # rerun the shared CPU workflow from scratch (~2 min)
+./reproduce.sh gpu        # rerun COIL, Deep Retrieval, SPLADE replay, and the E5 neural pipeline (CUDA)
+KAGGLE_KERNEL='YOUR_KAGGLE_USERNAME/ir-e5-budget-reproduction' ./reproduce.sh kaggle        # submit the final training job
+KAGGLE_KERNEL='YOUR_KAGGLE_USERNAME/ir-e5-budget-reproduction' ./reproduce.sh kaggle-score  # download and check it
+```
+
+| Stage | What it checks | Runtime |
+|---|---|---|
+| `verify` (default) | All 21 rows of the two results tables above, from the archived dev/test predictions in [runs/](runs/), plus the saved [scorer output](runs/e5_bge_budget/test_score.txt) | ~30 sec, CPU |
+| `cpu` | BM25, field weighting, LSI, pairwise reranking, and quantity evidence, retrained and re-predicted | ~2 min, CPU |
+| `gpu` | COIL, Deep Retrieval small, SPLADE (public checkpoint), and the E5 neural pipeline | GPU |
+| `kaggle`, `kaggle-score` | The final E5 + BM25 + BGE system, including its 11 dev ablations | ~1 h on a Kaggle T4 |
+
+The script reads test gold only to score frozen predictions; no score feeds back into any setting. `PYTHON`, `DATA_DIR`, `OUT` (default `reproduce`), and `DEVICE` (default `cuda`) can be overridden. GPU retraining can differ slightly from the archived runs; the frozen predictions reproduce the reported scores exactly. The sections below describe each stage's commands individually.
+
 ### Reproduce the final Kaggle experiment
 
 From the VS Code terminal, install the launcher dependencies below. Store
@@ -305,6 +326,7 @@ python -m ir_project full --project coil --device cuda --output-dir reproduce_co
 
 | Path | Contents |
 |---|---|
+| [reproduce.sh](reproduce.sh) | One-command reproduction and README score check |
 | [methods/](methods/) | Method write-ups with citations and architecture diagrams |
 | [ir_project/](ir_project/) | Shared CPU and optional neural workflow |
 | [neural-ir/](neural-ir/) | Independent E5 pipeline code and training scripts. Its frozen outputs are in [runs/e5_neural/](runs/e5_neural/) |
