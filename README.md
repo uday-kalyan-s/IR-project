@@ -190,7 +190,7 @@ The fine-tuned score blend achieved the highest test MRR@5 within this SPLADE ru
 
 [Run report](runs/splade_ft/results.md) · [All 12 dev variants](runs/splade_ft/dev_metrics.json) · [Frozen test predictions](runs/splade_ft/test_predictions.tsv) · [Fine-tuned blend predictions](runs/splade_ft/learned-sparse/test_splade_ft_meta_blend_0p6.tsv)
 
-The [fine-tuned SPLADE checkpoint](models/splade-finetuned/README.md) includes the weights, tokenizer, and instructions to replay the frozen run.
+The fine-tuned checkpoint is public on Hugging Face. The restoration instructions pin the exact checkpoint for the frozen run. [Hugging Face model](https://huggingface.co/balasiva2006/checkthat-splade-finetuned) · [Restore instructions](models/splade-finetuned/README.md)
 
 ### Saved zero-shot benchmark
 
