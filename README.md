@@ -87,35 +87,7 @@ interactive request latency. Current BGE alone averages ~0.40 sec/tweet across
 batches. No test gold or relevance scores were used for these timing tests.
 [Protocol, setup costs, caveats, raw measurements, and reproduction](runs/runtime/README.md).
 
-### Current E5/BGE stage timings
-
-Times below come from the successful run on **one Tesla T4**, using E5 batch
-size 16 at 384 tokens and BGE FP16 batch size 8 at 512 tokens. Training batch
-size is 8. The saved event log provides repeated timing intervals, so no extra
-GPU run or test scoring was needed.
-
-| Stage | Workload | Time | Basis |
-|---|---|---:|---|
-| Full experiment | Setup, training, dev selection, and test prediction | **51.3 min** | Measured job runtime |
-| E5 fine-tuning | 12,853 tweets, one epoch / 1,607 steps | **12.4 min** | Measured training runtime |
-| Encode paper collection | 7,718 papers, trained E5 | **~2.7 min** | Observed test-stage encoding |
-| Encode test queries | 1,446 tweets, trained E5 | **~4.6 sec** | Observed batched encoding |
-| BGE reranking, depth 40 | 1,400 dev tweets / 56,000 pairs | **~18.9 min** | Extrapolated from logged progress intervals |
-| BGE reranking, selected depth 20 | 1,446 test tweets / 28,920 pairs | **~9.7 min** | Extrapolated from logged progress intervals |
-| Complete test prediction stage | Reload models, rebuild paper embeddings, retrieve, rerank, save predictions | **~12.6 min** | Observed from frozen selection to saved predictions |
-| BGE throughput, selected depth 20 | Per tweet, averaged across batches | **~0.40 sec/tweet (~2.49 tweets/sec)** | Four timed blocks of 320 tweets |
-
-The per-tweet number describes **batch-amortized BGE throughput**, rather than
-the latency of an individual interactive request. It excludes E5 encoding,
-lexical retrieval, model loading, and document indexing. At that throughput,
-the BGE stage alone would take approximately 4 seconds for 10 tweets,
-40 seconds for 100, or 6.7 minutes for 1,000, subject to text length and batching.
-
-The current script rebuilds paper embeddings for each prediction stage, so the
-2.7-minute collection encoding is a per-stage cost. Queue time and previous
-failed attempts are excluded; package/model downloads are included in the full
-experiment time. Encoding durations use log boundaries and are approximate.
-[Timing measurements, intervals, and derivation](runs/e5_bge_budget/timing.json)
+[Detailed E5/BGE stage timings](methods/e5_bge.md#stage-timings).
 
 ### Plots
 
