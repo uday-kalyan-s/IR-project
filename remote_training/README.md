@@ -11,31 +11,15 @@ won overall, but we have not located a public description of its exact solution.
 This implementation uses smaller models to target the Kaggle budget; it is an
 adaptation, not an exact reproduction of either published system.
 
-1. Mine one BM25 hard negative for each labeled training tweet. Train E5-base-v2
-   for one epoch, with a 90-minute training cutoff and repeated-gold masking.
-2. Compare BM25, zero-shot E5, trained E5, and both BM25/E5 RRF fusions on dev.
-3. Take the strongest retrieval variant on dev and score its first 40 candidates
-   using **pretrained BAAI/bge-reranker-v2-m3**, in FP16 with a 512-token limit and
-   inference batch size 8. This reranker is not further trained.
-4. Reuse those scores to evaluate depths 10, 20, and 40 and reranker weights 0.5
-   and 1.0. Blending uses weighted reciprocal ranks with `k=60` inside the scored
-   prefix and preserves the remaining retrieval order. Weight 1 is pure BGE.
-   This avoids six separate GPU scoring passes.
-5. Choose the best method including retrieval-only baselines by dev MRR@5,
-   breaking ties by MRR@1, and freeze that choice before predicting test.
+[Method, architecture, training objective, and dev selection](../methods/e5_bge.md)
+are documented under `methods/`. The completed run achieved **0.7031 dev
+MRR@5** and **0.6120 test MRR@5** in **51.3 minutes on one T4**, including
+12.4 minutes of training. [Run report, timings, and plots](../runs/e5_bge_budget/README.md).
 
-All selection is on dev. Only training labels supply gradient updates and hard
-negatives. Open model weights run on Kaggle; there are no LLM inference APIs,
-external labeled training sets, or test-gold reads. Hugging Face is used only for
-model metadata and weight downloads. Test gold remains for one final scoring
-step, after development is complete.
-
-Budget: target roughly **2–3.5 hours on one T4**, not a measured guarantee. Dense
-training has a 90-minute cutoff. The process deadline is 3h45m including setup,
-and Kaggle is configured for a four-hour execution limit. If setup or GPU
-throughput is unusually slow, a partial checkpoint can be saved without a
-finished evaluation. Check `job_status.json` and `training.json`. The job stops
-at its deadline; that does not guarantee every phase completes.
+The launcher enforces a 90-minute training cutoff, a 3h45m process deadline
+including setup, and a four-hour Kaggle execution limit. Runtime varies with
+hardware and downloads. A timeout can leave a partial checkpoint without a
+completed evaluation; inspect `job_status.json` and `training.json`.
 
 ```bash
 python tools/kaggle_remote.py push --config remote_training/hybrid_bge.json

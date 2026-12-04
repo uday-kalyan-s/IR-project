@@ -69,7 +69,8 @@ preserve vector graphics for a report or presentation.
 
 ## Reproduce and inspect
 
-[Implementation, settings, and launch commands](../../remote_training/README.md).
+[Method and architecture](../../methods/e5_bge.md) ·
+[Settings and launch commands](../../remote_training/README.md).
 `config.json` records the exact upstream model revisions; `environment.txt`
 records the relevant remote package versions. `training.json`, `selection.json`,
 `source_manifest.json`, `input_hashes.json`, and `prediction_manifest.json`
