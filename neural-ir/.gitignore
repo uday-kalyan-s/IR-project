@@ -1,0 +1,9 @@
+# course data (copy locally, never commit)
+data/
+# derived artifacts
+cache/
+models/
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/

@@ -1,0 +1,18 @@
+{
+  "system": "dense_zs",
+  "split": "dev",
+  "config": {
+    "dense_model": "intfloat/e5-base-v2",
+    "reranker": null,
+    "rrf_k": 60,
+    "rerank_depth": null,
+    "top_k": 100,
+    "seed": 42
+  },
+  "metrics": {
+    "MRR@1": 0.58,
+    "MRR@5": 0.637476190476191,
+    "Recall@5": 0.7314285714285714,
+    "Recall@100": 0.9107142857142857
+  }
+}
